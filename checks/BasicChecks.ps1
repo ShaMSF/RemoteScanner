@@ -1,0 +1,330 @@
+# Basic remote checks for RemoteScanner.
+# Current PowerShell CIM cmdlets are preferred (CIM over DCOM); WMI/DCOM is
+# retained as a fallback for machines where the CIM session cannot be opened.
+# Each check returns a hashtable describing one XML <event> result.
+
+function New-BasicCheckEvent {
+    param(
+        [string]$Result,
+        [string]$Verification,
+        [string]$Name,
+        [string]$Comment,
+        [hashtable]$Variables = @{}
+    )
+    return @{
+        Result       = $Result
+        Verification = $Verification
+        Name         = $Name
+        Comment      = $Comment
+        Variables    = $Variables
+    }
+}
+
+function Invoke-RemoteQuery {
+    param(
+        [string]$Computer,
+        [string]$ClassName,
+        [string]$Filter,
+        [scriptblock]$Processor
+    )
+    $result = $null
+    $session = $null
+    try {
+        $option = New-CimSessionOption -Protocol DCOM -ErrorAction Stop
+        $session = New-CimSession -ComputerName $Computer -SessionOption $option -ErrorAction Stop
+        $params = @{
+            CimSession   = $session
+            ClassName    = $ClassName
+            ErrorAction  = 'Stop'
+        }
+        if ($Filter) { $params.Filter = $Filter }
+        $items = @(Get-CimInstance @params)
+        if ($Processor) { $result = & $Processor $items } else { $result = $items }
+    } catch {
+        $result = $null
+    } finally {
+        if ($session) { $null = Remove-CimSession -CimSession $session -ErrorAction SilentlyContinue }
+    }
+
+    # Fallback for systems where CIM/DCOM is unavailable.
+    if ($null -eq $result) {
+        try {
+            $params = @{
+                Class       = $ClassName
+                ComputerName = $Computer
+                ErrorAction = 'Stop'
+            }
+            if ($Filter) { $params.Filter = $Filter }
+            $items = @(Get-WmiObject @params)
+            if ($Processor) { $result = & $Processor $items } else { $result = $items }
+        } catch {
+            $result = $null
+        }
+    }
+    return $result
+}
+
+function Get-RemoteScannerIpAddresses {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $ipv4 = @()
+        $ipv6 = @()
+        foreach ($item in $items) {
+            foreach ($address in @($item.IPAddress)) {
+                $text = [string]$address
+                if ([string]::IsNullOrWhiteSpace($text)) { continue }
+                if ($text -match '^\d{1,3}(\.\d{1,3}){3}') { $ipv4 += $text }
+                elseif ($text.Contains(':')) { $ipv6 += ($text -replace '%.*', '') }
+            }
+        }
+        return @{ IPv4 = $ipv4; IPv6 = $ipv6 }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer `
+        -ClassName 'Win32_NetworkAdapterConfiguration' -Filter 'IPEnabled=True' `
+        -Processor $processor
+    $ipv4 = if ($result) { @($result.IPv4) } else { @() }
+    $ipv6 = if ($result) { @($result.IPv6) } else { @() }
+
+    # DNS is a useful second source, especially when adapter properties differ
+    # between CIM and WMI. De-duplicate both lists before returning them.
+    try {
+        $addresses = [System.Net.Dns]::GetHostAddresses($Computer)
+        foreach ($address in $addresses) {
+            $text = [string]$address.IPAddressToString
+            if ($address.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetwork) {
+                $ipv4 += $text
+            } elseif ($address.AddressFamily -eq [Net.Sockets.AddressFamily]::InterNetworkV6) {
+                $ipv6 += ($text -replace '%.*', '')
+            }
+        }
+    } catch { }
+    return @{
+        IPv4 = @($ipv4 | Select-Object -Unique)
+        IPv6 = @($ipv6 | Select-Object -Unique)
+    }
+}
+
+function Format-RemoteScannerIpComment {
+    param([hashtable]$Addresses, [string]$Fallback)
+    $parts = @()
+    $ipv4 = if ($Addresses) { @($Addresses.IPv4) } else { @() }
+    $ipv6 = if ($Addresses) { @($Addresses.IPv6) } else { @() }
+    if ($ipv4.Count -gt 0) { $parts += 'IPv4: ' + ($ipv4 -join ', ') }
+    if ($ipv6.Count -gt 0) { $parts += 'IPv6: ' + ($ipv6 -join ', ') }
+    if ($parts.Count -gt 0) { return $parts -join '; ' }
+    return $Fallback
+}
+
+function Invoke-BasicPingCheck {
+    param([string]$Computer)
+    $code = $null
+    $replyAddress = ''
+    try {
+        $reply = Test-Connection -ComputerName $Computer -Count 1 -ErrorAction Stop |
+            Select-Object -First 1
+        if ($reply) {
+            $code = [int]$reply.StatusCode
+            $replyAddress = [string]$reply.ReplyAddress
+        }
+    } catch { $code = $null }
+
+    if ($null -ne $code) {
+        if ($code -eq 0) {
+            $addresses = Get-RemoteScannerIpAddresses -Computer $Computer
+            $ipComment = Format-RemoteScannerIpComment -Addresses $addresses -Fallback $replyAddress
+            return New-BasicCheckEvent -Result 'success' -Verification 'pingcomputer' `
+                -Name 'On-line' -Comment $ipComment `
+                -Variables @{ networkstatus = 'On-line'; ipaddress = $ipComment }
+        }
+        $status = if ($code -eq 11010) { 'Request Timed Out' } else { 'Unreachable' }
+        return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+            -Name $status -Comment 'Request Timed Out' `
+            -Variables @{ networkstatus = $status; ipaddress = 'Request Timed Out' }
+    }
+
+    # WMI fallback also supplies a protocol address when Test-Connection is unavailable.
+    try {
+        $filter = "Address='$Computer' and Timeout=3000"
+        $ping = Get-WmiObject -Class Win32_PingStatus -Filter $filter -ErrorAction Stop |
+            Select-Object -First 1
+        if ($ping) {
+            $address = [string]$ping.ProtocolAddress
+            $code = $null
+            try { $code = [int]$ping.StatusCode } catch { $code = $null }
+            if ($code -eq 0) {
+                $addresses = Get-RemoteScannerIpAddresses -Computer $Computer
+                $ipComment = Format-RemoteScannerIpComment -Addresses $addresses -Fallback $address
+                return New-BasicCheckEvent -Result 'success' -Verification 'pingcomputer' `
+                    -Name 'On-line' -Comment $ipComment `
+                    -Variables @{ networkstatus = 'On-line'; ipaddress = $ipComment }
+            }
+            return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+                -Name 'Unreachable' -Comment $(if ($address) { $address } else { 'Request Timed Out' }) `
+                -Variables @{ networkstatus = 'Unreachable'; ipaddress = $address }
+        }
+    } catch { }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+        -Name 'Unreachable' -Comment 'Request Timed Out' `
+        -Variables @{ networkstatus = 'Unreachable'; ipaddress = 'Request Timed Out' }
+}
+
+function Invoke-BasicWmiCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        if ($items.Count -gt 0) { return @{ Connected = $true } }
+        return $null
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_OperatingSystem' `
+        -Processor $processor
+    if ($result) {
+        return New-BasicCheckEvent -Result 'success' -Verification 'connecttowmi' `
+            -Name 'Authentication' -Comment 'Integrated authentication'
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'connecttowmi' `
+        -Name 'Authentication' -Comment 'Unable to connect to CIM/WMI'
+}
+
+function Invoke-BasicLoggedOnUserCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        return @{ UserName = [string]$cs.UserName }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' `
+        -Processor $processor
+    $userName = if ($result) { [string]$result.UserName } else { '' }
+    if ($userName.Length -gt 0) {
+        # Match scanner.vbs: event name is blank, comment and Field1 carry UserName.
+        return New-BasicCheckEvent -Result 'success' -Verification 'loggedonuser' `
+            -Name '' -Comment $userName -Variables @{ field1 = $userName }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'loggedonuser' `
+        -Name '' -Comment '' -Variables @{ field1 = '' }
+}
+
+function Convert-WmiDateToDateTime {
+    param([object]$WmiDate)
+    if ($WmiDate -is [DateTime]) { return $WmiDate }
+    $text = [string]$WmiDate
+    if ([string]::IsNullOrWhiteSpace($text)) { return $null }
+    try {
+        return [System.Management.ManagementDateTimeConverter]::ToDateTime($text)
+    } catch { }
+    try {
+        return [DateTime]::Parse($text, [Globalization.CultureInfo]::CurrentCulture)
+    } catch { return $null }
+}
+
+function Invoke-BasicUptimeCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $os = $items | Select-Object -First 1
+        if (-not $os) { return $null }
+        return @{ LastBootupTime = $os.LastBootupTime }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_OperatingSystem' `
+        -Processor $processor
+    $boot = if ($result) { Convert-WmiDateToDateTime -WmiDate $result.LastBootupTime } else { $null }
+    if (-not $boot) {
+        return New-BasicCheckEvent -Result 'failure' -Verification 'lastbootuptime' `
+            -Name '' -Comment 'Unable to retrieve' -Variables @{ field2 = ''; field3 = '' }
+    }
+    $lastBootText = $boot.ToString('g')
+    $span = [DateTime]::Now - $boot
+    if ($span.TotalSeconds -lt 0) { $span = [TimeSpan]::Zero }
+    $days = [int][math]::Floor($span.TotalDays)
+    $uptimeText = '{0} days, {1:00}:{2:00}:{3:00}' -f $days, $span.Hours, $span.Minutes, $span.Seconds
+    return New-BasicCheckEvent -Result 'success' -Verification 'lastbootuptime' `
+        -Name $lastBootText -Comment "Uptime: $uptimeText" `
+        -Variables @{ field2 = $lastBootText; field3 = $uptimeText }
+}
+
+function Invoke-BasicComputerInfoCheck {
+    param([string]$Computer)
+    $csProcessor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        return @{
+            Name   = [string]$cs.Name
+            Domain = [string]$cs.Domain
+            Role   = [string]$cs.DomainRole
+        }
+    }
+    $osProcessor = {
+        param($items)
+        $os = $items | Select-Object -First 1
+        if (-not $os) { return $null }
+        return @{
+            Caption  = [string]$os.Caption
+            Version  = [string]$os.Version
+            Build    = [string]$os.BuildNumber
+        }
+    }
+    $cs = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' `
+        -Processor $csProcessor
+    $os = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_OperatingSystem' `
+        -Processor $osProcessor
+    if (-not $cs -or -not $os) {
+        return New-BasicCheckEvent -Result 'failure' -Verification 'computerinfo' `
+            -Name $Computer -Comment 'Unable to retrieve computer/OS information' `
+            -Variables @{ field2 = '' }
+    }
+    $comment = "$($cs.Name) | $($os.Caption) | Version $($os.Version) Build $($os.Build)"
+    return New-BasicCheckEvent -Result 'success' -Verification 'computerinfo' `
+        -Name $cs.Name -Comment $comment -Variables @{ field2 = $comment }
+}
+
+function Invoke-BasicDiskCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        if ($items.Count -eq 0) { return $null }
+        $notes = @()
+        $freeMb = 0
+        $sizeMb = 0
+        foreach ($disk in $items) {
+            $drive = [string]$disk.DeviceID
+            $free = [math]::Round([double]$disk.FreeSpace / 1000000)
+            $size = [math]::Round([double]$disk.Size / 1000000)
+            $freeMb = $free
+            $sizeMb = $size
+            $notes += "$drive Free=${free} MB Size=${size} MB"
+        }
+        return @{ Notes = $notes; FreeMb = $freeMb; SizeMb = $sizeMb }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_LogicalDisk' `
+        -Filter 'DriveType=3' -Processor $processor
+    if (-not $result) {
+        return New-BasicCheckEvent -Result 'failure' -Verification 'drivesize' `
+            -Name '' -Comment 'No fixed disks found' -Variables @{ field1 = ''; field2 = '' }
+    }
+    $comment = (@($result.Notes) -join '; ')
+    return New-BasicCheckEvent -Result 'success' -Verification 'drivesize' `
+        -Name 'Disk report' -Comment $comment `
+        -Variables @{ field1 = [string]$result.FreeMb; field2 = [string]$result.SizeMb }
+}
+
+function Invoke-RemoteScannerCheck {
+    param(
+        [Parameter(Mandatory = $true)][string]$Computer,
+        [Parameter(Mandatory = $true)][string]$Type
+    )
+    switch ($Type.ToLowerInvariant()) {
+        'ping'         { return Invoke-BasicPingCheck -Computer $Computer }
+        'wmi'          { return Invoke-BasicWmiCheck -Computer $Computer }
+        'loggedonuser' { return Invoke-BasicLoggedOnUserCheck -Computer $Computer }
+        'uptime'       { return Invoke-BasicUptimeCheck -Computer $Computer }
+        'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
+        'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }
+        default {
+            return New-BasicCheckEvent -Result 'failure' -Verification $Type `
+                -Name $Type -Comment "Unknown check type: $Type"
+        }
+    }
+}

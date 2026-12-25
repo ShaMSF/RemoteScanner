@@ -1,0 +1,8 @@
+.vs/
+.vscode/
+*.user
+*.suo
+__pycache__/
+*.tmp
+data/test*.xml
+data/gui_*.xml

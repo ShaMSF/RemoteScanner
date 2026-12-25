@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<scanner>
+  <groups>
+    <group name="Basic Remote Checks" description="Current PowerShell CIM checks with WMI/DCOM fallback">
+      <check name="All Basic Checks" type="all" description="Ping, CIM/WMI, logged-on user, uptime, computer info, and disks" />
+      <check name="Ping" type="ping" description="Test-Connection with WMI ping fallback" />
+      <check name="CIM/WMI Connection" type="wmi" description="Open a remote CIM/DCOM or WMI/DCOM session" />
+      <check name="Logged On User" type="loggedonuser" description="Read Win32_ComputerSystem UserName" />
+      <check name="Uptime / Last Boot Time" type="uptime" description="Read LastBootupTime and calculate uptime" />
+      <check name="Computer and OS Information" type="computerinfo" description="Read computer name, OS caption, and build" />
+      <check name="Disk Report" type="disks" description="Report fixed-disk free space and size" />
+    </group>
+  </groups>
+</scanner>

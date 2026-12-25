@@ -1,0 +1,77 @@
+# RemoteScanner — PowerShell
+
+A Windows remote PC management and troubleshooting tool, written from scratch in PowerShell. The initial version provides a WinForms GUI, an XML data file, and basic remote checks with a CLI twin for verification.
+
+GitHub: https://github.com/ShaMSF/RemoteScanner
+
+## Run
+
+From this folder:
+
+```bat
+RemoteScanner.bat
+```
+
+or:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RemoteScanner.ps1
+```
+
+The GUI has the same basic areas as the earlier Python version:
+
+- **File / Scan / Preferences / Help** native menus
+- **Start Scan / Stop Scan** controls and selected-check label
+- A selectable computer summary grid
+- A detail grid for the XML check events
+- A status bar showing records and the current data file
+
+The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
+
+To scan:
+
+1. Choose **Scan → Basic Remote Checks** and a check, or leave **All Basic Checks** selected.
+2. Select computers in the **Selection** column (or use **File → Select All**).
+3. Choose **Start Scan**.
+
+## Initial checks
+
+- **Ping** — uses `Test-Connection` first, with `Win32_PingStatus` through WMI/DCOM as fallback. When addresses are available, the result includes both **IPv4 and IPv6** troubleshooting strings instead of only the first DNS address.
+- **CIM/WMI Connection** — tries PowerShell CIM over DCOM first, then WMI/DCOM.
+- **Logged On User** — reads `Win32_ComputerSystem.UserName` and puts it in Notes 1, matching the original scanner convention.
+- **Uptime / Last Boot Time** — reads `LastBootupTime`, calculates uptime, and puts the last-boot time and uptime in Notes 2 and Notes 3.
+- **Computer and OS Information** — reads computer name, OS caption, version, and build information.
+- **Disk Report** — reports fixed-disk free space and size through CIM/WMI.
+
+Remote queries prefer current PowerShell CIM cmdlets using `New-CimSessionOption -Protocol DCOM`; `Get-WmiObject` remains as a fallback when a CIM session is not available.
+
+## CLI verification
+
+Run one check without the GUI:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RemoteScanner.ps1 `
+  -Computer Poi-PC -Check ping -Cli -DataFile data\test.xml -Verbose
+```
+
+Run all basic checks:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\RemoteScanner.ps1 `
+  -Computer Poi-PC -Check all -Cli -DataFile data\RemoteScanner.xml -Verbose
+```
+
+The CLI writes the same XML events and summary variables as the GUI and prints computer, network status, IP troubleshooting information, status, success points, and failure points.
+
+## Plug in new scan logic
+
+- `config\basic.xml` defines named checks and their `type` values.
+- `checks\BasicChecks.ps1` contains the check functions. Each returns a hashtable with `Result`, `Verification`, `Name`, `Comment`, and optional summary `Variables`.
+- Add a function and a corresponding `<check name="..." type="..." />` entry to add new logic.
+- `data\RemoteScanner.xml` uses the scanner-style `<object name="COMPUTER"><scan>...events...</scan><data>...</data></object>` structure, so result data remains reusable.
+
+`tests\GuiHandlerTest.ps1` is a real GUI event-handler test: it loads the demo data, selects the row, invokes **Start Scan**, and prints the resulting summary.
+
+## Verification
+
+The initial project was exercised on `Poi-PC`: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**, and the ping result included both IPv4 and IPv6 addresses when available.
