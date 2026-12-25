@@ -47,7 +47,11 @@ function Load-ScannerData {
     param([string]$Path)
     if (-not (Test-Path -LiteralPath $Path)) { return New-ScannerDataDocument }
     $doc = New-Object System.Xml.XmlDocument
-    $doc.Load($Path)
+    try {
+        $doc.Load($Path)
+    } catch {
+        throw "Not a valid XML data file: $Path"
+    }
     if ($doc.DocumentElement.Name -ne 'scanner') {
         throw "Not a RemoteScanner data file: $Path"
     }

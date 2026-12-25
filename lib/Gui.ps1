@@ -597,12 +597,23 @@ function Show-RemoteScannerGui {
         $dialog = New-Object System.Windows.Forms.OpenFileDialog
         $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
         if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-            Save-RemoteScannerSelections -Grid $summaryGrid `
-                -DataFile $state.DataFile -State $state
-            $state.DataFile = $dialog.FileName
-            $state.Document = Load-ScannerData -Path $state.DataFile
-            Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $state.Document
-            & $updateGuiStatus
+            try {
+                $document = Load-ScannerData -Path $dialog.FileName
+                Save-RemoteScannerSelections -Grid $summaryGrid `
+                    -DataFile $state.DataFile -State $state
+                $state.DataFile = $dialog.FileName
+                $state.Document = $document
+                Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $state.Document
+                & $updateGuiStatus
+            } catch {
+                $message = "Could not open data file: $($_.Exception.Message)"
+                $statusLabel.Text = $message
+                [void][System.Windows.Forms.MessageBox]::Show(
+                    $form, $message, 'Open Data File',
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Error
+                )
+            }
         }
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Open Config File...' -Command {
@@ -612,6 +623,39 @@ function Show-RemoteScannerGui {
             $state.ConfigFile = $dialog.FileName
             $scanNodeLabel.Text = "Config: $state.ConfigFile"
             & $rebuildGuiScanMenu
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Save' -Command {
+        try {
+            Save-RemoteScannerSelections -Grid $summaryGrid `
+                -DataFile $state.DataFile -State $state
+            if ($state.Document) {
+                Save-ScannerData -Document $state.Document -Path $state.DataFile
+            }
+            $statusLabel.Text = "Saved $state.DataFile"
+        } catch {
+            $statusLabel.Text = "Save failed: $($_.Exception.Message)"
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Save As...' -Command {
+        if ($state.NoRun) {
+            $savePath = $state.DataFile + '.saveas.xml'
+        } else {
+            $dialog = New-Object System.Windows.Forms.SaveFileDialog
+            $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
+            $dialog.FileName = [System.IO.Path]::GetFileName($state.DataFile)
+            if ($dialog.ShowDialog() -ne [System.Windows.Forms.DialogResult]::OK) { return }
+            $savePath = $dialog.FileName
+        }
+        try {
+            Save-ScannerData -Document $state.Document -Path $savePath
+            $state.DataFile = $savePath
+            $state.Document = Load-ScannerData -Path $savePath
+            Save-RemoteScannerSelections -Grid $summaryGrid `
+                -DataFile $savePath -State $state
+            $statusLabel.Text = "Saved as $savePath"
+        } catch {
+            $statusLabel.Text = "Save As failed: $($_.Exception.Message)"
         }
     }.GetNewClosure()
     [void]$fileMenu.DropDownItems.Add('-')
@@ -767,7 +811,7 @@ function Show-RemoteScannerGui {
 
     # Keep the File menu in the requested order, including separators.
     $desiredFileItems = @(
-        'New Data File...', 'Open Data File...', 'Open Config File...', '-',
+        'New Data File...', 'Open Data File...', 'Open Config File...', 'Save', 'Save As...', '-',
         'Open Computer...', 'Open File...', 'Paste', '-',
         'Copy Selected Hostname', 'Copy All Hostname',
         'Copy Selected Rows', 'Copy All Rows', '-',

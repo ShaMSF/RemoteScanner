@@ -121,4 +121,17 @@ Write-Host "Rows after Delete Selected: $($summaryGrid.Rows.Count)"
 $checkDocument = Load-ScannerData -Path $dataFile
 $objects = @($checkDocument.SelectNodes('/scanner/scan/object'))
 Write-Host "Objects after Delete Selected: $($objects.Count)"
+$saveAs = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Save As...' } | Select-Object -First 1
+$saveAs.PerformClick()
+$saveAsPath = $dataFile + '.saveas.xml'
+Write-Host "Save As file exists: $(Test-Path -LiteralPath $saveAsPath)"
+$invalidPath = Join-Path $PSScriptRoot '..\data\gui_invalid.txt'
+Set-Content -LiteralPath $invalidPath -Value 'POI-PC\nPOI-LT'
+try {
+    $null = Load-ScannerData -Path $invalidPath
+    Write-Host 'Invalid XML was not caught'
+} catch {
+    Write-Host "Caught invalid XML: $($_.Exception.Message)"
+}
 $form.Close()
+Remove-Item -LiteralPath $saveAsPath, $invalidPath -Force -ErrorAction SilentlyContinue

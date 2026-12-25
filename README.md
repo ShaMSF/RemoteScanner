@@ -39,6 +39,10 @@ Additional **File** menu commands for managing the computer table:
 - **Copy Selected Rows** — copies only selected summary rows as tab-separated text, including machine names and row details.
 - **Copy All Rows** — copies every summary row as tab-separated text, including machine names and row details.
 
+**Open Data File...** opens the full scanner XML data file: computer objects, check events, status/output, and saved selection states. **Open File...** opens a plain text hostname list and appends those machines to the current table. Passing a plain-text file to **Open Data File...** now produces a caught error message instead of an unhandled XML exception.
+
+**Save** writes the current scanner XML data file. **Save As...** saves a copy and switches the current data file to the new path, including the current table and selection states.
+
 Machines added through **Open Computer**, **Open File**, or **Paste** are automatically checked in the **Selection** column, so they are included in the next **Start Scan** without manual selection. Existing table rows and their selection statuses are left unchanged; only newly appended rows are selected.
 
 Selection checkbox states are saved as `selected="true"` or `selected="false"` attributes on the XML computer objects when the GUI closes or selections are changed. Reopening the same data file restores those selection states.
