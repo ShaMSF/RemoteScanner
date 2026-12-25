@@ -329,10 +329,8 @@ function Copy-RemoteScannerSelection {
         if ($row.IsNewRow) { continue }
         if ($All) {
             $names += [string]$row.Cells[1].Value
-        } else {
-            $selected = Test-RemoteScannerRowSelected -Row $row
-            if ($row.Selected) { $selected = $true }
-            if ($selected) { $names += [string]$row.Cells[1].Value }
+        } elseif (Test-RemoteScannerRowSelected -Row $row) {
+            $names += [string]$row.Cells[1].Value
         }
     }
     if ($names.Count -eq 0) { return $false }
@@ -343,17 +341,16 @@ function Copy-RemoteScannerSelection {
 function Copy-RemoteScannerAllRows {
     param([System.Windows.Forms.DataGridView]$Grid, [switch]$SelectedOnly)
     $lines = @()
+    $rowLines = @()
     $headers = @()
     for ($index = 1; $index -lt $Grid.Columns.Count; $index++) {
         $headers += $Grid.Columns[$index].HeaderText
     }
-    if ($headers.Count -gt 0) { $lines += ($headers -join "`t") }
+    # Headers are added only after at least one row is copied.
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
         if ($SelectedOnly) {
-            $selected = Test-RemoteScannerRowSelected -Row $row
-            if ($row.Selected) { $selected = $true }
-            if (-not $selected) { continue }
+            if (-not (Test-RemoteScannerRowSelected -Row $row)) { continue }
         }
         $values = @()
         for ($index = 0; $index -lt $Grid.Columns.Count; $index++) {
@@ -361,9 +358,11 @@ function Copy-RemoteScannerAllRows {
             $value = $value.Replace("`t", ' ').Replace("`r", ' ').Replace("`n", ' ')
             $values += $value
         }
-        $lines += ($values -join "`t")
+        $rowLines += ($values -join "`t")
     }
-    if ($lines.Count -eq 0) { return $false }
+    if ($rowLines.Count -eq 0) { return $false }
+    if ($headers.Count -gt 0) { $lines += ($headers -join "`t") }
+    $lines += $rowLines
     [System.Windows.Forms.Clipboard]::SetText($lines -join "`r`n")
     return $true
 }

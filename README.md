@@ -101,7 +101,7 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 `tests\SelectionPersistenceTest.ps1` verifies that selection checkbox states are saved to XML and restored after closing and reopening the GUI.
 
-`tests\CopySelectedTest.ps1` verifies **Copy Selected Hostname** and **Copy Selected Rows** with both checkbox selections and GUI-highlighted rows.
+`tests\CopySelectedTest.ps1` verifies **Copy Selected Hostname** and **Copy Selected Rows** copy `Selection=True` rows and ignore highlighted-only rows.
 
 ## Verification
 
