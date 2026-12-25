@@ -240,7 +240,7 @@ function Invoke-BasicLoggedOnUserCheck {
             -Name '' -Comment $userName -Variables @{ field1 = $userName }
     }
     return New-BasicCheckEvent -Result 'failure' -Verification 'loggedonuser' `
-        -Name '' -Comment '' -Variables @{ field1 = '' }
+        -Name '' -Comment 'No logged on user' -Variables @{ field1 = '' }
 }
 
 function Convert-WmiDateToDateTime {
@@ -307,14 +307,18 @@ function Invoke-BasicComputerInfoCheck {
         -Processor $csProcessor
     $os = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_OperatingSystem' `
         -Processor $osProcessor
-    if (-not $cs -or -not $os) {
+    $csName = if ($cs) { [string]$cs.Name } else { '' }
+    $osCaption = if ($os) { [string]$os.Caption } else { '' }
+    $osVersion = if ($os) { [string]$os.Version } else { '' }
+    $osBuild = if ($os) { [string]$os.Build } else { '' }
+    if ([string]::IsNullOrWhiteSpace($csName) -or [string]::IsNullOrWhiteSpace($osCaption)) {
         return New-BasicCheckEvent -Result 'failure' -Verification 'computerinfo' `
             -Name $Computer -Comment 'Unable to retrieve computer/OS information' `
             -Variables @{ field2 = '' }
     }
-    $comment = "$($cs.Name) | $($os.Caption) | Version $($os.Version) Build $($os.Build)"
+    $comment = "$csName | $osCaption | Version $osVersion Build $osBuild"
     return New-BasicCheckEvent -Result 'success' -Verification 'computerinfo' `
-        -Name $cs.Name -Comment $comment -Variables @{ field2 = $comment }
+        -Name $csName -Comment $comment -Variables @{ field2 = $comment }
 }
 
 function Invoke-BasicDiskCheck {
@@ -327,12 +331,20 @@ function Invoke-BasicDiskCheck {
         $sizeMb = 0
         foreach ($disk in $items) {
             $drive = [string]$disk.DeviceID
-            $free = [math]::Round([double]$disk.FreeSpace / 1000000)
-            $size = [math]::Round([double]$disk.Size / 1000000)
+            $freeText = [string]$disk.FreeSpace
+            $sizeText = [string]$disk.Size
+            if ([string]::IsNullOrWhiteSpace($freeText) -or [string]::IsNullOrWhiteSpace($sizeText)) { continue }
+            try {
+                $freeBytes = [double]$freeText
+                $sizeBytes = [double]$sizeText
+            } catch { continue }
+            $free = [math]::Round($freeBytes / 1000000)
+            $size = [math]::Round($sizeBytes / 1000000)
             $freeMb = $free
             $sizeMb = $size
             $notes += "$drive Free=${free} MB Size=${size} MB"
         }
+        if ($notes.Count -eq 0) { return $null }
         return @{ Notes = $notes; FreeMb = $freeMb; SizeMb = $sizeMb }
     }
     $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_LogicalDisk' `

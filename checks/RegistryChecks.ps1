@@ -98,9 +98,9 @@ function Invoke-BasicRegistryValueCheck {
     }
 
     $eventName = if ([string]::IsNullOrWhiteSpace($ValueName)) { $KeyPath } else { "$KeyPath\$ValueName" }
-    if ($null -eq $actual) {
+    if ($null -eq $actual -or [string]::IsNullOrWhiteSpace($actual)) {
         return New-BasicCheckEvent -Result 'failure' -Verification 'registrykeyvalue' `
-            -Name $eventName -Comment 'Registry value does not exist or could not be read'
+            -Name $eventName -Comment 'Registry value is blank or could not be read'
     }
     if ($Expected -and $actual -ne $Expected) {
         return New-BasicCheckEvent -Result 'failure' -Verification 'registrykeyvalue' `
