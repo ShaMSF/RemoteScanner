@@ -39,6 +39,8 @@ Additional **File** menu commands for managing the computer table:
 
 Machines added through **Open Computer**, **Open File**, or **Paste** are automatically checked in the **Selection** column, so they are included in the next **Start Scan** without manual selection. Existing table rows and their selection statuses are left unchanged; only newly appended rows are selected.
 
+Selection checkbox states are saved as `selected="true"` or `selected="false"` attributes on the XML computer objects when the GUI closes or selections are changed. Reopening the same data file restores those selection states.
+
 The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
 
 To scan:
@@ -87,7 +89,9 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 `tests\FileMenuTest.ps1` checks the new File-menu commands: hostname parsing, adding machines, copying selected names, copying all row details, and deleting unselected rows.
 
-`tests\InvertSelectionTest.ps1` verifies **Invert Selection** with an existing selection and with no selection, including the automatic first-row highlight.
+`tests\InvertSelectionTest.ps1` verifies **Invert Selection** with an existing selection, with no selection, and with three newly selected machines.
+
+`tests\SelectionPersistenceTest.ps1` verifies that selection checkbox states are saved to XML and restored after closing and reopening the GUI.
 
 ## Verification
 

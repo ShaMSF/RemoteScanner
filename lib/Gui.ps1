@@ -20,6 +20,14 @@ function Add-RemoteScannerMenuCommand {
     [void]$Menu.DropDownItems.Add($item)
 }
 
+function Clear-RemoteScannerGridSelection {
+    param([System.Windows.Forms.DataGridView]$Grid)
+    $Grid.ClearSelection()
+    try {
+        if ($Grid.CurrentCell) { $Grid.CurrentCell = $null }
+    } catch { }
+}
+
 function Refresh-RemoteScannerSummary {
     param(
         [System.Windows.Forms.DataGridView]$Grid,
@@ -31,7 +39,8 @@ function Refresh-RemoteScannerSummary {
         $summary = Get-ObjectSummary -ObjectNode $objectNode
         $row = New-Object System.Windows.Forms.DataGridViewRow
         $row.CreateCells($Grid)
-        $row.Cells[0].Value = $false
+        $selected = $objectNode.GetAttribute('selected')
+        $row.Cells[0].Value = ($selected -eq 'true')
         $values = @(
             $computer, $summary['networkstatus'], $summary['ipaddress'],
             $summary['status'], $summary['field1'], $summary['field2'],
@@ -43,6 +52,7 @@ function Refresh-RemoteScannerSummary {
         }
         [void]$Grid.Rows.Add($row)
     }
+    Clear-RemoteScannerGridSelection -Grid $Grid
 }
 
 function Update-RemoteScannerSummaryRow {
@@ -109,6 +119,31 @@ function Select-RemoteScannerComputers {
         if ([string]::IsNullOrWhiteSpace($computer)) { continue }
         $key = $computer.ToUpperInvariant()
         if ($lookup.ContainsKey($key)) { $row.Cells[0].Value = $true }
+    }
+}
+
+function Save-RemoteScannerSelections {
+    param(
+        [System.Windows.Forms.DataGridView]$Grid,
+        [string]$DataFile,
+        [hashtable]$State
+    )
+    $document = Load-ScannerData -Path $DataFile
+    $updated = $false
+    foreach ($row in $Grid.Rows) {
+        if ($row.IsNewRow) { continue }
+        $computer = [string]$row.Cells[1].Value
+        if ([string]::IsNullOrWhiteSpace($computer)) { continue }
+        $objectNode = Find-ComputerObject -Document $document -Computer $computer
+        if (-not $objectNode) { continue }
+        $selected = Test-RemoteScannerRowSelected -Row $row
+        $value = if ($selected) { 'true' } else { 'false' }
+        $objectNode.SetAttribute('selected', $value)
+        $updated = $true
+    }
+    if ($updated) {
+        Save-ScannerData -Document $document -Path $DataFile
+        $State.Document = $document
     }
 }
 
@@ -182,6 +217,7 @@ function Add-RemoteScannerHostnames {
         Save-ScannerData -Document $Document -Path $State.DataFile
     }
     $State.Document = $Document
+    $rowsAdded = 0
     foreach ($clean in $newRows) {
         $objectNode = Find-ComputerObject -Document $Document -Computer $clean
         $summary = if ($objectNode) {
@@ -189,8 +225,14 @@ function Add-RemoteScannerHostnames {
         } else {
             @{}
         }
-        $null = Add-RemoteScannerSummaryRow -Grid $Grid `
+        $rowAdded = Add-RemoteScannerSummaryRow -Grid $Grid `
             -Computer $clean -Summary $summary -Select
+        if ($rowAdded) { $rowsAdded++ }
+    }
+    if ($rowsAdded -gt 0) {
+        Save-RemoteScannerSelections -Grid $Grid `
+            -DataFile $State.DataFile -State $State
+        Clear-RemoteScannerGridSelection -Grid $Grid
     }
     return $added
 }
@@ -475,8 +517,16 @@ function Show-RemoteScannerGui {
         }
     }.GetNewClosure())
 
+    # Persist checkbox selections with the XML computer objects on close.
+    $form.add_FormClosing({
+        Save-RemoteScannerSelections -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
+    }.GetNewClosure())
+
     # File menu commands.
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'New Data File...' -Command {
+        Save-RemoteScannerSelections -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
         $state.Document = New-ScannerDataDocument
         Save-ScannerData -Document $state.Document -Path $state.DataFile
         Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $state.Document
@@ -485,7 +535,9 @@ function Show-RemoteScannerGui {
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Open Data File...' -Command {
         $dialog = New-Object System.Windows.Forms.OpenFileDialog
         $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
-        if ($dialog.ShowDialog() -eq 'OK') {
+        if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            Save-RemoteScannerSelections -Grid $summaryGrid `
+                -DataFile $state.DataFile -State $state
             $state.DataFile = $dialog.FileName
             $state.Document = Load-ScannerData -Path $state.DataFile
             Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $state.Document
@@ -552,19 +604,23 @@ function Show-RemoteScannerGui {
         foreach ($row in $summaryGrid.Rows) {
             if (-not $row.IsNewRow) { $row.Cells[0].Value = $true }
         }
+        Save-RemoteScannerSelections -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
         # A newly loaded grid can automatically highlight its first row.
         # That highlight is not a user Selection value, so clear it and
         # invert only the actual checkbox states.
-        $summaryGrid.ClearSelection()
+        Clear-RemoteScannerGridSelection -Grid $summaryGrid
         foreach ($row in $summaryGrid.Rows) {
             if (-not $row.IsNewRow) {
                 $selected = Test-RemoteScannerRowSelected -Row $row
                 $row.Cells[0].Value = -not $selected
             }
         }
-        $summaryGrid.ClearSelection()
+        Clear-RemoteScannerGridSelection -Grid $summaryGrid
+        Save-RemoteScannerSelections -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Unselected' -Command {
         $removed = Remove-RemoteScannerUnselected -Grid $summaryGrid `
