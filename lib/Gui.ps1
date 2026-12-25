@@ -511,11 +511,11 @@ function Show-RemoteScannerGui {
         $scanMenu.DropDownItems.Clear()
         Add-RemoteScannerMenuCommand -Menu $scanMenu -Text 'Start Scan' -Command {
             $startButton.PerformClick()
-        }.GetNewClosure()
+        }
         Add-RemoteScannerMenuCommand -Menu $scanMenu -Text 'Stop Scan' -Command {
             $state.StopRequested = $true
             $statusLabel.Text = 'Stop requested'
-        }.GetNewClosure()
+        }
         [void]$scanMenu.DropDownItems.Add('-')
         if (-not (Test-Path -LiteralPath $state.ConfigFile)) { return }
         $config = New-Object System.Xml.XmlDocument
@@ -543,7 +543,7 @@ function Show-RemoteScannerGui {
                     $state['SelectedLabel'] = [string]$sender.Text
                     $scanNodeLabel.Text = "Scan node: $($sender.Text)"
                     $statusLabel.Text = "Selected: $($sender.Text)"
-                }.GetNewClosure())
+                })
                 [void]$groupItem.DropDownItems.Add($checkItem)
             }
             [void]$scanMenu.DropDownItems.Add($groupItem)
