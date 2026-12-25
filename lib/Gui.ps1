@@ -2,6 +2,11 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 Add-Type -AssemblyName Microsoft.VisualBasic
 
+$script:RemoteScannerLibRoot = $PSScriptRoot
+if (-not $script:RemoteScannerLibRoot) {
+    $script:RemoteScannerLibRoot = Split-Path -Parent $MyInvocation.MyCommand.Path
+}
+
 function New-RemoteScannerMenuItem {
     param([string]$Text)
     $item = New-Object System.Windows.Forms.ToolStripMenuItem
@@ -50,6 +55,42 @@ function Get-RemoteScannerConfigStamp {
 }
 
 . (Join-Path $PSScriptRoot 'CustomChecksEditor.ps1')
+
+function Get-RemoteScannerConcurrency {
+    param([string]$DataFile)
+    $document = Load-ScannerData -Path $DataFile
+    $node = $document.DocumentElement.SelectSingleNode('data/concurrency')
+    if (-not $node) { return 1 }
+    $number = 0
+    $text = ([string]$node.InnerText).Trim()
+    if ([int]::TryParse($text, [ref]$number) -and $number -gt 0) {
+        return $number
+    }
+    return 1
+}
+
+function Merge-RemoteScannerScanResults {
+    param(
+        [System.Xml.XmlDocument]$MainDocument,
+        [System.Xml.XmlDocument]$TempDocument,
+        [string]$Computer
+    )
+    $tempObject = Find-ComputerObject -Document $TempDocument -Computer $Computer
+    if (-not $tempObject) { return $null }
+    $mainObject = Find-ComputerObject -Document $MainDocument -Computer $Computer
+    if (-not $mainObject) {
+        $mainObject = Ensure-ComputerObject -Document $MainDocument -Computer $Computer
+    }
+    foreach ($oldScan in @($mainObject.SelectNodes('scan'))) {
+        [void]$mainObject.RemoveChild($oldScan)
+    }
+    $tempScan = $tempObject.SelectSingleNode('scan')
+    if ($tempScan) {
+        $imported = $MainDocument.ImportNode($tempScan, $true)
+        [void]$mainObject.AppendChild($imported)
+    }
+    return Get-ObjectSummary -ObjectNode $mainObject
+}
 
 function Clear-RemoteScannerGridSelection {
     param([System.Windows.Forms.DataGridView]$Grid)
@@ -462,6 +503,8 @@ function Show-RemoteScannerGui {
     $state.ConfigErrors = @{}
     $state.Document = Load-ScannerData -Path $DataFile
     $state.NoRun = [bool]$NoRun
+    $state.ProjectRoot = Split-Path -Parent $script:RemoteScannerLibRoot
+    $state.WorkerScript = Join-Path $script:RemoteScannerLibRoot 'ScanWorker.ps1'
 
     $form = New-Object System.Windows.Forms.Form
     $form.Text = 'RemoteScanner PowerShell 0.1'
@@ -697,15 +740,72 @@ function Show-RemoteScannerGui {
         $state.Scanning = $true
         $form.UseWaitCursor = $true
         try {
-            foreach ($target in $targets) {
-                $state.StopRequested = $false
-                $statusLabel.Text = "Scanning $target with $state.SelectedLabel..."
-                $summary = Invoke-ScanForComputer -Computer $target `
-                    -CheckType $state.SelectedCheck -DataFile $state.DataFile `
-                    -Parameters $state.SelectedParameters
-                Update-RemoteScannerSummaryRow -Grid $summaryGrid `
-                    -Computer $target -Summary $summary
-                if ($state.StopRequested) { break }
+            $state.StopRequested = $false
+            $concurrency = Get-RemoteScannerConcurrency -DataFile $state.DataFile
+            if ($concurrency -le 1 -or $targets.Count -eq 1) {
+                foreach ($target in $targets) {
+                    $statusLabel.Text = "Scanning $target with $state.SelectedLabel..."
+                    $summary = Invoke-ScanForComputer -Computer $target `
+                        -CheckType $state.SelectedCheck -DataFile $state.DataFile `
+                        -Parameters $state.SelectedParameters
+                    Update-RemoteScannerSummaryRow -Grid $summaryGrid `
+                        -Computer $target -Summary $summary
+                    if ($state.StopRequested) { break }
+                }
+            } else {
+                $parametersJson = ''
+                if ($state.SelectedParameters -and $state.SelectedParameters.Count -gt 0) {
+                    $parametersJson = $state.SelectedParameters | ConvertTo-Json -Compress
+                }
+                for ($batchStart = 0; $batchStart -lt $targets.Count; $batchStart += $concurrency) {
+                    if ($state.StopRequested) { break }
+                    $batch = @($targets | Select-Object -Skip $batchStart -First $concurrency)
+                    $statusLabel.Text = "Scanning $($batch.Count) host(s) with concurrency $concurrency..."
+                    $batchResults = @()
+                    foreach ($target in $batch) {
+                        $tempData = "$($state.DataFile).concurrency_$([guid]::NewGuid().ToString('N')).xml"
+                        $tempDocument = Load-ScannerData -Path $state.DataFile
+                        Save-ScannerData -Document $tempDocument -Path $tempData
+                        $job = Start-Job -ScriptBlock {
+                            param($WorkerScript, $ProjectRoot, $DataFile, $ConfigFile, $Computer, $CheckType, $ParametersJson)
+                            & $WorkerScript -WorkerProjectRoot $ProjectRoot -WorkerDataFile $DataFile `
+                                -WorkerConfigFile $ConfigFile -TargetComputer $Computer -WorkerCheckType $CheckType `
+                                -WorkerParametersJson $ParametersJson
+                        } -ArgumentList $state.WorkerScript, $state.ProjectRoot, $tempData, `
+                            $state.ConfigFile, $target, $state.SelectedCheck, $parametersJson
+                        $batchResults += @{ Job = $job; Computer = $target; TempData = $tempData }
+                    }
+                    $pending = @($batchResults | Where-Object {
+                        $_.Job.State -in @('Running', 'NotStarted', 'StopRequested')
+                    })
+                    while ($pending.Count -gt 0) {
+                        [System.Windows.Forms.Application]::DoEvents()
+                        Start-Sleep -Milliseconds 100
+                        $pending = @($batchResults | Where-Object {
+                            $_.Job.State -in @('Running', 'NotStarted', 'StopRequested')
+                        })
+                    }
+                    $mainDocument = Load-ScannerData -Path $state.DataFile
+                    foreach ($result in $batchResults) {
+                        if ($result.Job.State -eq 'Failed') {
+                            $jobErrors = @($result.Job | Receive-Job -ErrorAction SilentlyContinue)
+                            $statusLabel.Text = "Scan failed for $($result.Computer): $($jobErrors -join '; ')"
+                        }
+                        if (Test-Path -LiteralPath $result.TempData) {
+                            $tempDocument = Load-ScannerData -Path $result.TempData
+                            $summary = Merge-RemoteScannerScanResults -MainDocument $mainDocument `
+                                -TempDocument $tempDocument -Computer $result.Computer
+                            if ($null -ne $summary) {
+                                Update-RemoteScannerSummaryRow -Grid $summaryGrid `
+                                    -Computer $result.Computer -Summary $summary
+                            }
+                        }
+                        Remove-Item -LiteralPath $result.TempData -Force -ErrorAction SilentlyContinue
+                        Remove-Job -Job $result.Job -Force -ErrorAction SilentlyContinue
+                    }
+                    Save-ScannerData -Document $mainDocument -Path $state.DataFile
+                    $state.Document = $mainDocument
+                }
             }
         } finally {
             $state.Scanning = $false
@@ -1072,17 +1172,33 @@ function Show-RemoteScannerGui {
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Concurrency...' -Command {
         $document = Load-ScannerData -Path $state.DataFile
-        $node = $document.DocumentElement.SelectSingleNode('data/concurrency')
-        $current = if ($node) { $node.InnerText } else { '1' }
-        $value = [Microsoft.VisualBasic.Interaction]::InputBox('Concurrency:', 'Preferences', $current)
+        $dataNode = $document.DocumentElement.SelectSingleNode('data')
+        if (-not $dataNode) {
+            $dataNode = $document.CreateElement('data')
+            [void]$document.DocumentElement.AppendChild($dataNode)
+        }
+        $node = $dataNode.SelectSingleNode('concurrency')
+        $current = Get-RemoteScannerConcurrency -DataFile $state.DataFile
+        $value = [Microsoft.VisualBasic.Interaction]::InputBox('Concurrency:', 'Preferences', [string]$current)
         if ($value) {
+            $number = 0
+            $valid = [int]::TryParse($value, [ref]$number) -and $number -gt 0
+            if (-not $valid) { $number = 1 }
             if (-not $node) {
                 $node = $document.CreateElement('concurrency')
-                [void]$document.DocumentElement.SelectSingleNode('data').AppendChild($node)
+                [void]$dataNode.AppendChild($node)
             }
-            $node.InnerText = $value
+            $node.InnerText = [string]$number
             Save-ScannerData -Document $document -Path $state.DataFile
-            $statusLabel.Text = "Concurrency set to $value (GUI scans are sequential in this start)"
+            if ($valid) {
+                $statusLabel.Text = "Concurrency set to $number; Start Scan will process up to $number hosts at a time"
+            } else {
+                $statusLabel.Text = 'Invalid concurrency; using 1'
+                [void][System.Windows.Forms.MessageBox]::Show(
+                    $form, 'Concurrency must be a positive whole number. Using 1.',
+                    'Preferences', [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Information)
+            }
         }
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $helpMenu -Text 'About' -Command {
