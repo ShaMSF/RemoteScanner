@@ -37,6 +37,8 @@ Additional **File** menu commands for managing the computer table:
 - **Copy Selected Rows** — copies only selected summary rows as tab-separated text, including machine names and row details.
 - **Copy All Rows** — copies every summary row as tab-separated text, including machine names and row details.
 
+Machines added through **Open Computer**, **Open File**, or **Paste** are automatically checked in the **Selection** column, so they are included in the next **Start Scan** without manual selection.
+
 The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
 
 To scan:

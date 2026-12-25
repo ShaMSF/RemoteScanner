@@ -28,6 +28,18 @@ $document = Load-ScannerData -Path $dataFile
 $added = Add-RemoteScannerHostnames -Document $document -Hostnames $names `
     -Grid $summaryGrid -State $state
 Write-Host "Added: $added; summary rows now: $($summaryGrid.Rows.Count)"
+$selectionStates = @()
+foreach ($row in $summaryGrid.Rows) {
+    if ($row.IsNewRow) { continue }
+    $computer = [string]$row.Cells[1].Value
+    if ($computer -match '^TEST-PC') {
+        $selectionStates += "$computer=$($row.Cells[0].Value)"
+    }
+}
+Write-Host "New machine selection states: $($selectionStates -join ', ')"
+foreach ($row in $summaryGrid.Rows) {
+    if (-not $row.IsNewRow) { $row.Cells[0].Value = $false }
+}
 
 if ($summaryGrid.Rows.Count -gt 0) { $summaryGrid.Rows[0].Cells[0].Value = $true }
 $copyAllHostname = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Copy All Hostname' } | Select-Object -First 1

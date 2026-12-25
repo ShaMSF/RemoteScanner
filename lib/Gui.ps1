@@ -93,6 +93,25 @@ function Test-RemoteScannerRowSelected {
     return ($text -eq 'True' -or $text -eq '1' -or $text -eq '-1')
 }
 
+function Select-RemoteScannerComputers {
+    param(
+        [System.Windows.Forms.DataGridView]$Grid,
+        [string[]]$Computers
+    )
+    $lookup = @{}
+    foreach ($computer in $Computers) {
+        $clean = [string]$computer.Trim()
+        if ($clean.Length -gt 0) { $lookup[$clean.ToUpperInvariant()] = $true }
+    }
+    foreach ($row in $Grid.Rows) {
+        if ($row.IsNewRow) { continue }
+        $computer = [string]$row.Cells[1].Value
+        if ([string]::IsNullOrWhiteSpace($computer)) { continue }
+        $key = $computer.ToUpperInvariant()
+        if ($lookup.ContainsKey($key)) { $row.Cells[0].Value = $true }
+    }
+}
+
 function Add-RemoteScannerHostnames {
     param(
         [System.Xml.XmlDocument]$Document,
@@ -113,6 +132,7 @@ function Add-RemoteScannerHostnames {
         $State.Document = $Document
         Refresh-RemoteScannerSummary -Grid $Grid -Document $Document
     }
+    Select-RemoteScannerComputers -Grid $Grid -Computers $Hostnames
     return $added
 }
 
@@ -427,11 +447,10 @@ function Show-RemoteScannerGui {
         $name = [Microsoft.VisualBasic.Interaction]::InputBox('Computer name:', 'Open Computer', '')
         if ($name) {
             $document = Load-ScannerData -Path $state.DataFile
-            $null = Ensure-ComputerObject -Document $document -Computer $name
-            Save-ScannerData -Document $document -Path $state.DataFile
-            $state.Document = $document
-            Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $document
+            $added = Add-RemoteScannerHostnames -Document $document `
+                -Hostnames @($name) -Grid $summaryGrid -State $state
             & $updateGuiStatus
+            $statusLabel.Text = "Added $added computer(s); selection checked"
         }
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Open File...' -Command {
