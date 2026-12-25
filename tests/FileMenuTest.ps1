@@ -43,4 +43,21 @@ try {
 
 $removed = Remove-RemoteScannerUnselected -Grid $summaryGrid -DataFile $dataFile -State $state
 Write-Host "Removed unselected: $removed; rows left: $($summaryGrid.Rows.Count)"
+$checkDocument = Load-ScannerData -Path $dataFile
+$remaining = @($checkDocument.SelectNodes('/scanner/scan/object') |
+    ForEach-Object { $_.GetAttribute('name') })
+Write-Host "Objects after Delete Unselected: $($remaining -join ', ')"
+$deleteAll = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Delete All' } | Select-Object -First 1
+$deleteAll.PerformClick()
+Write-Host "Rows after Delete All: $($summaryGrid.Rows.Count)"
+$checkDocument = Load-ScannerData -Path $dataFile
+$objects = @($checkDocument.SelectNodes('/scanner/scan/object'))
+Write-Host "Objects after Delete All: $($objects.Count)"
+$state = @{ DataFile = $dataFile }
+$added = Add-RemoteScannerHostnames -Document $checkDocument -Hostnames @('POI-LT') `
+    -Grid $summaryGrid -State $state
+$checkDocument = Load-ScannerData -Path $dataFile
+$names = @($checkDocument.SelectNodes('/scanner/scan/object') |
+    ForEach-Object { $_.GetAttribute('name') })
+Write-Host "Added: $added; objects after adding POI-LT: $($names -join ', ')"
 $form.Close()

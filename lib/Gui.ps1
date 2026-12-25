@@ -500,6 +500,8 @@ function Show-RemoteScannerGui {
     }.GetNewClosure()
     [void]$fileMenu.DropDownItems.Add('-')
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete All' -Command {
+        $state.Document = New-ScannerDataDocument
+        Save-ScannerData -Document $state.Document -Path $state.DataFile
         $summaryGrid.Rows.Clear()
         $detailGrid.Rows.Clear()
         & $updateGuiStatus
