@@ -30,8 +30,10 @@ Additional **File** menu commands for managing the computer table:
 
 - **Open File...** — reads a text file containing hostnames separated by spaces, commas, semicolons, or line breaks and adds them to the table and data file.
 - **Paste** — reads hostname text from the clipboard and adds those machines to the table.
-- **Delete All** — clears both the summary table and the XML data file, so **Open Computer** starts from an empty list.
-- **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, and removes their objects from the XML data file so they do not reappear later.
+- **Delete All** — asks for confirmation, then clears both the summary table and the XML data file.
+- **Delete Selected** — asks for confirmation, then removes selected computers and their XML objects.
+- **Unselect All** — clears every Selection checkbox without deleting any rows.
+- **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, without a confirmation prompt, and removes their objects from the XML data file so they do not reappear later.
 - **Copy Selected Hostname** — copies the selected computer names to the clipboard, one per line.
 - **Copy All Hostname** — copies every hostname in the table to the clipboard, one per line.
 - **Copy Selected Rows** — copies only selected summary rows as tab-separated text, including machine names and row details.
@@ -40,6 +42,8 @@ Additional **File** menu commands for managing the computer table:
 Machines added through **Open Computer**, **Open File**, or **Paste** are automatically checked in the **Selection** column, so they are included in the next **Start Scan** without manual selection. Existing table rows and their selection statuses are left unchanged; only newly appended rows are selected.
 
 Selection checkbox states are saved as `selected="true"` or `selected="false"` attributes on the XML computer objects when the GUI closes or selections are changed. Reopening the same data file restores those selection states.
+
+Adding a machine that is already present shows an FYI prompt listing the duplicates. After a scan, `failurepoints = 0` automatically unselects a fully successful machine; nonzero failure points leave it selected for troubleshooting or retry.
 
 The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
 

@@ -46,7 +46,7 @@ Write-RemoteScannerSelectionStates 'After invert with no selection:'
 # Third scenario: empty table, add three selected machines, then invert.
 $deleteAll = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Delete All' } | Select-Object -First 1
 $deleteAll.PerformClick()
-$state = @{ DataFile = $dataFile }
+$state = @{ DataFile = $dataFile; NoRun = $true }
 $document = Load-ScannerData -Path $dataFile
 $null = Add-RemoteScannerHostnames -Document $document `
     -Hostnames @('POI-PC', 'POI-LT', 'TEST-PC03') -Grid $summaryGrid -State $state

@@ -28,4 +28,11 @@ $document = Load-ScannerData -Path $dataFile
 $objectNode = Find-ComputerObject -Document $document -Computer 'Poi-PC'
 $summary = Get-ObjectSummary -ObjectNode $objectNode
 $summary | ConvertTo-Json -Depth 5
+Write-Host "Selection after successful scan: $($summaryGrid.Rows[0].Cells[0].Value)"
+$computer = [string]$summaryGrid.Rows[0].Cells[1].Value
+$summary['failurepoints'] = '1'
+Update-RemoteScannerSummaryRow -Grid $summaryGrid -Computer $computer -Summary $summary
+Write-Host "Selection with failurepoints=1: $($summaryGrid.Rows[0].Cells[0].Value)"
+$summary['failurepoints'] = '0'
+Update-RemoteScannerSummaryRow -Grid $summaryGrid -Computer $computer -Summary $summary
 $form.Close()

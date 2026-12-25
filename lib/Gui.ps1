@@ -64,9 +64,15 @@ function Update-RemoteScannerSummaryRow {
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
         if ([string]$row.Cells[1].Value -ne $Computer.ToUpperInvariant()) { continue }
-        # Preserve the original scanner selection convention: a clean scan is
-        # left unselected; a scan with failures remains selected.
-        $row.Cells[0].Value = ($Summary['failurepoints'] -ne '0')
+        $failurePoints = [string]$Summary['failurepoints']
+        if ($failurePoints -eq '0') {
+            # A fully successful check has no failure points: auto-unselect.
+            $row.Cells[0].Value = $false
+        } elseif ($failurePoints -ne '') {
+            # Failure points remain selected for troubleshooting/retry.
+            $row.Cells[0].Value = $true
+        }
+        # An empty summary leaves the current selection unchanged.
         $values = @(
             $Summary['networkstatus'], $Summary['ipaddress'], $Summary['status'],
             $Summary['field1'], $Summary['field2'], $Summary['field3'],
@@ -120,6 +126,35 @@ function Select-RemoteScannerComputers {
         $key = $computer.ToUpperInvariant()
         if ($lookup.ContainsKey($key)) { $row.Cells[0].Value = $true }
     }
+}
+
+function Confirm-RemoteScannerAction {
+    param(
+        [System.Windows.Forms.Form]$Form,
+        [string]$Message,
+        [string]$Title,
+        [hashtable]$State
+    )
+    if ($State.NoRun) { return $true }
+    $result = [System.Windows.Forms.MessageBox]::Show(
+        $Form, $Message, $Title,
+        [System.Windows.Forms.MessageBoxButtons]::YesNo,
+        [System.Windows.Forms.MessageBoxIcon]::Question
+    )
+    return ($result -eq [System.Windows.Forms.DialogResult]::Yes)
+}
+
+function Show-RemoteScannerFyi {
+    param([string]$Message, [hashtable]$State)
+    if ($State.NoRun) {
+        Write-Host "FYI: $Message"
+        return
+    }
+    [void][System.Windows.Forms.MessageBox]::Show(
+        $Message, 'RemoteScanner - FYI',
+        [System.Windows.Forms.MessageBoxButtons]::OK,
+        [System.Windows.Forms.MessageBoxIcon]::Information
+    )
 }
 
 function Save-RemoteScannerSelections {
@@ -187,6 +222,8 @@ function Add-RemoteScannerHostnames {
     $added = 0
     $newRows = @()
     $newRowKeys = @{}
+    $duplicates = @()
+    $duplicateKeys = @{}
     foreach ($hostname in $Hostnames) {
         $clean = [string]$hostname.Trim()
         if ($clean.Length -eq 0) { continue }
@@ -203,6 +240,13 @@ function Add-RemoteScannerHostnames {
             if ($current.ToUpperInvariant() -eq $clean.ToUpperInvariant()) {
                 $rowExists = $true
                 break
+            }
+        }
+        if ($existing -or $rowExists) {
+            $duplicateKey = $clean.ToUpperInvariant()
+            if (-not $duplicateKeys.ContainsKey($duplicateKey)) {
+                $duplicateKeys[$duplicateKey] = $true
+                $duplicates += $clean
             }
         }
         if (-not $rowExists) {
@@ -234,21 +278,35 @@ function Add-RemoteScannerHostnames {
             -DataFile $State.DataFile -State $State
         Clear-RemoteScannerGridSelection -Grid $Grid
     }
+    if ($duplicates.Count -gt 0) {
+        $message = if ($duplicates.Count -eq 1) {
+            "$($duplicates[0]) is already on the list."
+        } else {
+            "Already on the list: $($duplicates -join ', ')"
+        }
+        Show-RemoteScannerFyi -Message $message -State $State
+    }
     return $added
 }
 
-function Remove-RemoteScannerUnselected {
+function Remove-RemoteScannerRows {
     param(
         [System.Windows.Forms.DataGridView]$Grid,
         [string]$DataFile,
-        [hashtable]$State
+        [hashtable]$State,
+        [switch]$SelectedOnly
     )
     $document = Load-ScannerData -Path $DataFile
     $removed = 0
     for ($index = $Grid.Rows.Count - 1; $index -ge 0; $index--) {
         $row = $Grid.Rows[$index]
         if ($row.IsNewRow) { continue }
-        if (Test-RemoteScannerRowSelected -Row $row) { continue }
+        $selected = Test-RemoteScannerRowSelected -Row $row
+        if ($SelectedOnly) {
+            if (-not $selected) { continue }
+        } else {
+            if ($selected) { continue }
+        }
         $computer = [string]$row.Cells[1].Value
         $objectNode = Find-ComputerObject -Document $document -Computer $computer
         if ($objectNode) {
@@ -321,6 +379,7 @@ function Show-RemoteScannerGui {
     $state.DataFile = $DataFile
     $state.ConfigFile = $ConfigFile
     $state.Document = Load-ScannerData -Path $DataFile
+    $state.NoRun = [bool]$NoRun
 
     $form = New-Object System.Windows.Forms.Form
     $form.Text = 'RemoteScanner PowerShell 0.1'
@@ -489,6 +548,8 @@ function Show-RemoteScannerGui {
             $state.Scanning = $false
             $form.UseWaitCursor = $false
             & $updateGuiStatus
+            Save-RemoteScannerSelections -Grid $summaryGrid `
+                -DataFile $state.DataFile -State $state
         }
     }.GetNewClosure())
     $stopButton.add_Click({
@@ -607,6 +668,15 @@ function Show-RemoteScannerGui {
         Save-RemoteScannerSelections -Grid $summaryGrid `
             -DataFile $state.DataFile -State $state
     }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Unselect All' -Command {
+        foreach ($row in $summaryGrid.Rows) {
+            if (-not $row.IsNewRow) { $row.Cells[0].Value = $false }
+        }
+        Clear-RemoteScannerGridSelection -Grid $summaryGrid
+        Save-RemoteScannerSelections -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
+        $statusLabel.Text = 'All computers unselected'
+    }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
         # A newly loaded grid can automatically highlight its first row.
         # That highlight is not a user Selection value, so clear it and
@@ -623,7 +693,7 @@ function Show-RemoteScannerGui {
             -DataFile $state.DataFile -State $state
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Unselected' -Command {
-        $removed = Remove-RemoteScannerUnselected -Grid $summaryGrid `
+        $removed = Remove-RemoteScannerRows -Grid $summaryGrid `
             -DataFile $state.DataFile -State $state
         $detailGrid.Rows.Clear()
         $statusLabel.Text = "Removed $removed unselected computer(s)"
@@ -662,11 +732,34 @@ function Show-RemoteScannerGui {
     }.GetNewClosure()
     [void]$fileMenu.DropDownItems.Add('-')
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete All' -Command {
+        $confirmed = Confirm-RemoteScannerAction -Form $form `
+            -Message 'Delete all computers from the table and data file?' `
+            -Title 'Delete All' -State $state
+        if (-not $confirmed) { return }
         $state.Document = New-ScannerDataDocument
         Save-ScannerData -Document $state.Document -Path $state.DataFile
         $summaryGrid.Rows.Clear()
         $detailGrid.Rows.Clear()
         & $updateGuiStatus
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Selected' -Command {
+        $selectedCount = 0
+        foreach ($row in $summaryGrid.Rows) {
+            if ($row.IsNewRow) { continue }
+            if (Test-RemoteScannerRowSelected -Row $row) { $selectedCount++ }
+        }
+        if ($selectedCount -eq 0) {
+            $statusLabel.Text = 'No selected computers'
+            return
+        }
+        $confirmed = Confirm-RemoteScannerAction -Form $form `
+            -Message "Delete $selectedCount selected computer(s)?" `
+            -Title 'Delete Selected' -State $state
+        if (-not $confirmed) { return }
+        $removed = Remove-RemoteScannerRows -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state -SelectedOnly
+        $detailGrid.Rows.Clear()
+        $statusLabel.Text = "Removed $removed selected computer(s)"
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Close' -Command {
         $form.Close()
@@ -678,8 +771,8 @@ function Show-RemoteScannerGui {
         'Open Computer...', 'Open File...', 'Paste', '-',
         'Copy Selected Hostname', 'Copy All Hostname',
         'Copy Selected Rows', 'Copy All Rows', '-',
-        'Select All', 'Invert Selection', '-',
-        'Delete All', 'Delete Unselected', '-',
+        'Select All', 'Unselect All', 'Invert Selection', '-',
+        'Delete All', 'Delete Selected', 'Delete Unselected', '-',
         'Close'
     )
     $fileItems = @($fileMenu.DropDownItems |
