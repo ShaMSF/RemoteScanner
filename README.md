@@ -105,6 +105,8 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 `tests\CopyMultipleTest.ps1` verifies that multiple checked rows, including the last selected row, are all included in both copy operations.
 
+`tests\CopySequenceTest.ps1` reproduces Delete All → add three machines → invert selection → check two rows → copy, verifying that both checked rows are included.
+
 ## Verification
 
 The initial project was exercised on `Poi-PC`: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**, and the ping result included both IPv4 and IPv6 addresses when available.

@@ -101,6 +101,15 @@ function Read-RemoteScannerHostnames {
     return $names
 }
 
+function Commit-RemoteScannerGridEdit {
+    param([System.Windows.Forms.DataGridView]$Grid)
+    if ($null -eq $Grid) { return }
+    if ($Grid.IsCurrentCellDirty) {
+        [void]$Grid.CommitEdit([System.Windows.Forms.DataGridViewDataErrorContexts]::Commit)
+    }
+    if ($Grid.IsCurrentCellInEditMode) { $Grid.EndEdit() }
+}
+
 function Test-RemoteScannerRowSelected {
     param([System.Windows.Forms.DataGridViewRow]$Row)
     $value = $Row.Cells[0].Value
@@ -163,6 +172,7 @@ function Save-RemoteScannerSelections {
         [string]$DataFile,
         [hashtable]$State
     )
+    Commit-RemoteScannerGridEdit -Grid $Grid
     $document = Load-ScannerData -Path $DataFile
     $updated = $false
     foreach ($row in $Grid.Rows) {
@@ -296,6 +306,7 @@ function Remove-RemoteScannerRows {
         [hashtable]$State,
         [switch]$SelectedOnly
     )
+    Commit-RemoteScannerGridEdit -Grid $Grid
     $document = Load-ScannerData -Path $DataFile
     $removed = 0
     for ($index = $Grid.Rows.Count - 1; $index -ge 0; $index--) {
@@ -324,6 +335,7 @@ function Remove-RemoteScannerRows {
 
 function Copy-RemoteScannerSelection {
     param([System.Windows.Forms.DataGridView]$Grid, [switch]$All)
+    Commit-RemoteScannerGridEdit -Grid $Grid
     $names = @()
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
@@ -340,6 +352,7 @@ function Copy-RemoteScannerSelection {
 
 function Copy-RemoteScannerAllRows {
     param([System.Windows.Forms.DataGridView]$Grid, [switch]$SelectedOnly)
+    Commit-RemoteScannerGridEdit -Grid $Grid
     $lines = @()
     $rowLines = @()
     $headers = @()
@@ -409,8 +422,10 @@ function Show-RemoteScannerGui {
     $summaryGrid.AllowUserToDeleteRows = $false
     $summaryGrid.RowHeadersVisible = $false
     $summaryGrid.AutoSizeColumnsMode = 'Fill'
-    $summaryGrid.SelectionMode = 'FullRowSelect'
-    $summaryGrid.MultiSelect = $false
+    # Keep checkbox selection independent from row highlighting so multiple
+    # rows can be checked and copied together.
+    $summaryGrid.SelectionMode = 'CellSelect'
+    $summaryGrid.MultiSelect = $true
     $selectColumn = New-Object System.Windows.Forms.DataGridViewCheckBoxColumn
     $selectColumn.Name = 'Select'
     $selectColumn.HeaderText = 'Selection'
@@ -525,6 +540,7 @@ function Show-RemoteScannerGui {
     # Start/Stop scan handlers.
     $startButton.add_Click({
         param($sender, $eventArgs)
+        Commit-RemoteScannerGridEdit -Grid $summaryGrid
         if ($state.Scanning) { return }
         $targets = @()
         foreach ($row in $summaryGrid.Rows) {
@@ -727,6 +743,7 @@ function Show-RemoteScannerGui {
         $statusLabel.Text = 'All computers unselected'
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
+        Commit-RemoteScannerGridEdit -Grid $summaryGrid
         # A newly loaded grid can automatically highlight its first row.
         # That highlight is not a user Selection value, so clear it and
         # invert only the actual checkbox states.
