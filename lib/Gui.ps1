@@ -329,8 +329,10 @@ function Copy-RemoteScannerSelection {
         if ($row.IsNewRow) { continue }
         if ($All) {
             $names += [string]$row.Cells[1].Value
-        } elseif (Test-RemoteScannerRowSelected -Row $row) {
-            $names += [string]$row.Cells[1].Value
+        } else {
+            $selected = Test-RemoteScannerRowSelected -Row $row
+            if ($row.Selected) { $selected = $true }
+            if ($selected) { $names += [string]$row.Cells[1].Value }
         }
     }
     if ($names.Count -eq 0) { return $false }
@@ -349,7 +351,9 @@ function Copy-RemoteScannerAllRows {
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
         if ($SelectedOnly) {
-            if (-not (Test-RemoteScannerRowSelected -Row $row)) { continue }
+            $selected = Test-RemoteScannerRowSelected -Row $row
+            if ($row.Selected) { $selected = $true }
+            if (-not $selected) { continue }
         }
         $values = @()
         for ($index = 0; $index -lt $Grid.Columns.Count; $index++) {

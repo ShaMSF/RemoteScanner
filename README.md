@@ -101,6 +101,8 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 `tests\SelectionPersistenceTest.ps1` verifies that selection checkbox states are saved to XML and restored after closing and reopening the GUI.
 
+`tests\CopySelectedTest.ps1` verifies **Copy Selected Hostname** and **Copy Selected Rows** with both checkbox selections and GUI-highlighted rows.
+
 ## Verification
 
 The initial project was exercised on `Poi-PC`: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**, and the ping result included both IPv4 and IPv6 addresses when available.
