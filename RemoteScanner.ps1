@@ -219,6 +219,35 @@ function Invoke-ScanChecks {
     return $events
 }
 
+function Invoke-RemoteScannerAccessPrecheck {
+    param([Parameter(Mandatory = $true)][string]$Computer)
+
+    # Individual remote checks are gated by reachability and C$ access.
+    # Successful prechecks are internal only; they do not add summary points.
+    $pingResult = Invoke-BasicPingCheck -Computer $Computer
+    if (-not $pingResult -or [string]$pingResult['Result'] -ne 'success') {
+        if ($pingResult) { return $pingResult }
+        return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+            -Name $Computer -Comment 'Ping returned no result'
+    }
+
+    $sharePath = "\\$Computer\C$"
+    $accessible = $false
+    try { $accessible = Test-Path -LiteralPath $sharePath -ErrorAction Stop } catch { $accessible = $false }
+    if (-not $accessible) {
+        $accessVariables = @{ status = "C$ not accessible: $sharePath" }
+        if ($pingResult -is [hashtable] -and $pingResult.ContainsKey('Variables')) {
+            $pingVariables = $pingResult['Variables']
+            foreach ($key in @('networkstatus', 'ipaddress')) {
+                if ($pingVariables.ContainsKey($key)) { $accessVariables[$key] = $pingVariables[$key] }
+            }
+        }
+        return New-BasicCheckEvent -Result 'failure' -Verification 'remoteaccess' `
+            -Name 'C$ access' -Comment "Cannot access $sharePath" -Variables $accessVariables
+    }
+    return @()
+}
+
 function Invoke-ScanForComputer {
     param(
         [string]$Computer,
@@ -228,7 +257,15 @@ function Invoke-ScanForComputer {
     )
     $document = Load-ScannerData -Path $DataFile
     $objectNode = Ensure-ComputerObject -Document $document -Computer $Computer
-    $events = @(Invoke-ScanChecks -Computer $Computer -CheckType $CheckType -Parameters $Parameters)
+    $normalizedCheck = $CheckType.ToLowerInvariant()
+    $events = @()
+    if ($normalizedCheck -notin @('all', 'ping', 'wmi')) {
+        $accessEvents = @(Invoke-RemoteScannerAccessPrecheck -Computer $Computer)
+        if ($accessEvents.Count -gt 0) { $events = $accessEvents }
+    }
+    if ($events.Count -eq 0) {
+        $events = @(Invoke-ScanChecks -Computer $Computer -CheckType $CheckType -Parameters $Parameters)
+    }
     Write-ScanEvents -ObjectNode $objectNode -Events $events
     Save-ScannerData -Document $document -Path $DataFile
     return Get-ObjectSummary -ObjectNode $objectNode

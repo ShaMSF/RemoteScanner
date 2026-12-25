@@ -333,6 +333,35 @@ function Remove-RemoteScannerRows {
     return $removed
 }
 
+function Clear-RemoteScannerScanData {
+    param(
+        [System.Windows.Forms.DataGridView]$Grid,
+        [System.Windows.Forms.DataGridView]$DetailGrid,
+        [string]$DataFile,
+        [hashtable]$State
+    )
+    Commit-RemoteScannerGridEdit -Grid $Grid
+    $document = Load-ScannerData -Path $DataFile
+    $cleared = 0
+    foreach ($objectNode in @($document.DocumentElement.SelectNodes('scan/object'))) {
+        # Remove only the nested scan results. Keep the host object and its
+        # <data> node so the hostname remains in the summary table.
+        foreach ($scanNode in @($objectNode.SelectNodes('scan'))) {
+            [void]$objectNode.RemoveChild($scanNode)
+        }
+        $objectNode.SetAttribute('selected', 'true')
+        $cleared++
+    }
+    if ($cleared -gt 0) {
+        Save-ScannerData -Document $document -Path $DataFile
+        $State.Document = $document
+        Refresh-RemoteScannerSummary -Grid $Grid -Document $document
+        if ($null -ne $DetailGrid) { $DetailGrid.Rows.Clear() }
+        Clear-RemoteScannerGridSelection -Grid $Grid
+    }
+    return $cleared
+}
+
 function Copy-RemoteScannerSelection {
     param([System.Windows.Forms.DataGridView]$Grid, [switch]$All)
     Commit-RemoteScannerGridEdit -Grid $Grid
@@ -841,6 +870,19 @@ function Show-RemoteScannerGui {
         $detailGrid.Rows.Clear()
         $statusLabel.Text = "Removed $removed selected computer(s)"
     }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Scan Data (Keep Hosts)' -Command {
+        try {
+            $cleared = Clear-RemoteScannerScanData -Grid $summaryGrid `
+                -DetailGrid $detailGrid -DataFile $state.DataFile -State $state
+            if ($cleared -eq 0) {
+                $statusLabel.Text = 'No computers to clear'
+            } else {
+                $statusLabel.Text = "Deleted scan data for $cleared computer(s); all hosts selected"
+            }
+        } catch {
+            $statusLabel.Text = "Delete scan data failed: $($_.Exception.Message)"
+        }
+    }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Close' -Command {
         $form.Close()
     }.GetNewClosure()
@@ -852,7 +894,7 @@ function Show-RemoteScannerGui {
         'Copy Selected Hostname', 'Copy All Hostname',
         'Copy Selected Rows', 'Copy All Rows', '-',
         'Select All', 'Unselect All', 'Invert Selection', '-',
-        'Delete All', 'Delete Selected', 'Delete Unselected', '-',
+        'Delete All', 'Delete Selected', 'Delete Unselected', 'Delete Scan Data (Keep Hosts)', '-',
         'Close'
     )
     $fileItems = @($fileMenu.DropDownItems |
