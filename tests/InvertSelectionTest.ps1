@@ -32,4 +32,14 @@ Write-RemoteScannerSelectionStates 'Before invert:'
 $invert = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Invert Selection' } | Select-Object -First 1
 $invert.PerformClick()
 Write-RemoteScannerSelectionStates 'After invert:'
+
+# Second scenario: no checkbox selections, with any automatic row highlight
+# cleared before invoking Invert Selection.
+foreach ($row in $summaryGrid.Rows) {
+    if (-not $row.IsNewRow) { $row.Cells[0].Value = $false }
+}
+$summaryGrid.ClearSelection()
+Write-RemoteScannerSelectionStates 'Before invert with no selection:'
+$invert.PerformClick()
+Write-RemoteScannerSelectionStates 'After invert with no selection:'
 $form.Close()

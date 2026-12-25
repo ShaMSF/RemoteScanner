@@ -554,17 +554,17 @@ function Show-RemoteScannerGui {
         }
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
+        # A newly loaded grid can automatically highlight its first row.
+        # That highlight is not a user Selection value, so clear it and
+        # invert only the actual checkbox states.
+        $summaryGrid.ClearSelection()
         foreach ($row in $summaryGrid.Rows) {
             if (-not $row.IsNewRow) {
                 $selected = Test-RemoteScannerRowSelected -Row $row
-                if ($row.Selected) { $selected = $true }
-                $newSelection = -not $selected
-                $row.Cells[0].Value = $newSelection
-                # FullRowSelect keeps row.Selected separate from the checkbox
-                # value; update both so the GUI shows the inverted state.
-                $row.Selected = $newSelection
+                $row.Cells[0].Value = -not $selected
             }
         }
+        $summaryGrid.ClearSelection()
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Unselected' -Command {
         $removed = Remove-RemoteScannerUnselected -Grid $summaryGrid `

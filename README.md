@@ -87,7 +87,7 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 `tests\FileMenuTest.ps1` checks the new File-menu commands: hostname parsing, adding machines, copying selected names, copying all row details, and deleting unselected rows.
 
-`tests\InvertSelectionTest.ps1` verifies that **Invert Selection** toggles both the Selection checkbox and the FullRowSelect row highlight.
+`tests\InvertSelectionTest.ps1` verifies **Invert Selection** with an existing selection and with no selection, including the automatic first-row highlight.
 
 ## Verification
 
