@@ -75,6 +75,15 @@ if ($selectedCheckLabel) {
 } else {
     Write-Host 'Selected-check label not found'
 }
+$statusBarItem = $null
+foreach ($control in $controls) {
+    if ($control -is [System.Windows.Forms.StatusStrip]) {
+        $statusBarItem = $control.Items |
+            Where-Object { $_ -is [System.Windows.Forms.ToolStripStatusLabel] } |
+            Select-Object -First 1
+    }
+}
+if ($statusBarItem) { Write-Host "Initial status bar: $($statusBarItem.Text)" }
 $checkItem = $null
 foreach ($control in $controls) {
     if ($control -is [System.Windows.Forms.MenuStrip]) {
@@ -102,5 +111,6 @@ foreach ($name in $testHosts) {
     $summary = Get-ObjectSummary -ObjectNode $objectNode
     Write-Host "$name success=$($summary['successpoints']) failure=$($summary['failurepoints']) network=$($summary['networkstatus'])"
 }
+if ($statusBarItem) { Write-Host "Status bar after scan: $($statusBarItem.Text)" }
 $form.Close()
 Remove-Item -LiteralPath $dataFile -Force -ErrorAction SilentlyContinue

@@ -621,7 +621,7 @@ function Show-RemoteScannerGui {
 
     $statusStrip = New-Object System.Windows.Forms.StatusStrip
     $statusLabel = New-Object System.Windows.Forms.ToolStripStatusLabel
-    $statusLabel.Text = "Ready - Data: $state.DataFile"
+    $statusLabel.Text = 'Ready'
     [void]$statusStrip.Items.Add($statusLabel)
 
     # Add the fill panel first, then docked strips, so WinForms lays them out.
@@ -631,7 +631,10 @@ function Show-RemoteScannerGui {
     [void]$form.Controls.Add($statusStrip)
 
     $updateGuiStatus = {
-        $statusLabel.Text = "Ready - Records: $($summaryGrid.Rows.Count) - Data: $state.DataFile"
+        $dataFile = [string]$state['DataFile']
+        $dataName = [System.IO.Path]::GetFileName($dataFile)
+        if ([string]::IsNullOrWhiteSpace($dataName)) { $dataName = 'No data file' }
+        $statusLabel.Text = "Ready - Records: $($summaryGrid.Rows.Count) - Data: $dataName"
     }.GetNewClosure()
 
     $rebuildGuiScanMenu = {
@@ -770,7 +773,8 @@ function Show-RemoteScannerGui {
             $concurrency = Get-RemoteScannerConcurrency -DataFile $state.DataFile
             if ($concurrency -le 1 -or $targets.Count -eq 1) {
                 foreach ($target in $targets) {
-                    $statusLabel.Text = "Scanning $target with $state.SelectedLabel..."
+                    $selectedLabel = [string]$state['SelectedLabel']
+                    $statusLabel.Text = "Scanning $target with $selectedLabel..."
                     $summary = Invoke-ScanForComputer -Computer $target `
                         -CheckType $state.SelectedCheck -DataFile $state.DataFile `
                         -Parameters $state.SelectedParameters
@@ -912,7 +916,7 @@ function Show-RemoteScannerGui {
             if ($state.Document) {
                 Save-ScannerData -Document $state.Document -Path $state.DataFile
             }
-            $statusLabel.Text = "Saved $state.DataFile"
+            $statusLabel.Text = "Saved $($state['DataFile'])"
         } catch {
             $statusLabel.Text = "Save failed: $($_.Exception.Message)"
         }
