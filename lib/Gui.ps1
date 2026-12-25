@@ -556,7 +556,13 @@ function Show-RemoteScannerGui {
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
         foreach ($row in $summaryGrid.Rows) {
             if (-not $row.IsNewRow) {
-                $row.Cells[0].Value = -not (Test-RemoteScannerRowSelected -Row $row)
+                $selected = Test-RemoteScannerRowSelected -Row $row
+                if ($row.Selected) { $selected = $true }
+                $newSelection = -not $selected
+                $row.Cells[0].Value = $newSelection
+                # FullRowSelect keeps row.Selected separate from the checkbox
+                # value; update both so the GUI shows the inverted state.
+                $row.Selected = $newSelection
             }
         }
     }.GetNewClosure()
