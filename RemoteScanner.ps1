@@ -224,7 +224,7 @@ function Invoke-RemoteScannerAccessPrecheck {
 
     # Individual remote checks are gated by reachability and C$ access.
     # Successful prechecks are internal only; they do not add summary points.
-    $pingResult = Invoke-BasicPingCheck -Computer $Computer
+    $pingResult = Invoke-BasicPingCheck -Computer $Computer -Fast
     if (-not $pingResult -or [string]$pingResult['Result'] -ne 'success') {
         if ($pingResult) { return $pingResult }
         return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `

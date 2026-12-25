@@ -145,7 +145,43 @@ function Format-RemoteScannerIpComment {
 }
 
 function Invoke-BasicPingCheck {
-    param([string]$Computer)
+    param([string]$Computer, [switch]$Fast)
+
+    if ($Fast) {
+        # Fast mode is for individual remote-check prechecks. It sends two
+        # Test-Connection attempts but does not wait for the WMI fallback.
+        $replies = @()
+        try {
+            $replies = @(Test-Connection -ComputerName $Computer -Count 2 -ErrorAction Stop)
+        } catch {
+            return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+                -Name 'Unreachable' -Comment 'Unreachable' `
+                -Variables @{ networkstatus = 'Unreachable'; ipaddress = 'Unreachable' }
+        }
+        $succeeded = $false
+        $lastCode = $null
+        foreach ($reply in $replies) {
+            if ($null -eq $reply) { continue }
+            $replyCode = $null
+            try { $replyCode = [int]$reply.StatusCode } catch { $replyCode = $null }
+            if ($null -ne $replyCode -and $replyCode -eq 0) {
+                $succeeded = $true
+                break
+            }
+            if ($null -ne $replyCode) { $lastCode = $replyCode }
+        }
+        if (-not $succeeded) {
+            $status = if ($lastCode -eq 11010) { 'Request Timed Out' } else { 'Unreachable' }
+            return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
+                -Name $status -Comment $status `
+                -Variables @{ networkstatus = $status; ipaddress = $status }
+        }
+        # The access precheck discards this internal success event so it does
+        # not add a separate summary point.
+        return New-BasicCheckEvent -Result 'success' -Verification 'pingcomputer' `
+            -Name 'On-line' -Comment 'Fast ping succeeded'
+    }
+
     $code = $null
     $replyAddress = ''
     try {
