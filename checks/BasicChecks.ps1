@@ -167,8 +167,8 @@ function Invoke-BasicPingCheck {
         }
         $status = if ($code -eq 11010) { 'Request Timed Out' } else { 'Unreachable' }
         return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
-            -Name $status -Comment 'Request Timed Out' `
-            -Variables @{ networkstatus = $status; ipaddress = 'Request Timed Out' }
+            -Name $status -Comment $status `
+            -Variables @{ networkstatus = $status; ipaddress = $status }
     }
 
     # WMI fallback also supplies a protocol address when Test-Connection is unavailable.
@@ -179,17 +179,26 @@ function Invoke-BasicPingCheck {
         if ($ping) {
             $address = [string]$ping.ProtocolAddress
             $code = $null
-            try { $code = [int]$ping.StatusCode } catch { $code = $null }
-            if ($code -eq 0) {
+            $resolutionCode = $null
+            if (-not [string]::IsNullOrWhiteSpace([string]$ping.StatusCode)) {
+                try { $code = [int]$ping.StatusCode } catch { $code = $null }
+            }
+            if (-not [string]::IsNullOrWhiteSpace([string]$ping.PrimaryAddressResolutionStatus)) {
+                try { $resolutionCode = [int]$ping.PrimaryAddressResolutionStatus } catch { $resolutionCode = $null }
+            }
+            if ($null -ne $resolutionCode -and $resolutionCode -ne 0) { $code = $resolutionCode }
+            if ($null -ne $code -and $code -eq 0) {
                 $addresses = Get-RemoteScannerIpAddresses -Computer $Computer
                 $ipComment = Format-RemoteScannerIpComment -Addresses $addresses -Fallback $address
                 return New-BasicCheckEvent -Result 'success' -Verification 'pingcomputer' `
                     -Name 'On-line' -Comment $ipComment `
                     -Variables @{ networkstatus = 'On-line'; ipaddress = $ipComment }
             }
+            $status = if ($code -eq 11010 -or $resolutionCode -eq 11010) { 'Request Timed Out' } else { 'Unreachable' }
+            $comment = if ($address) { $address } else { $status }
             return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
-                -Name 'Unreachable' -Comment $(if ($address) { $address } else { 'Request Timed Out' }) `
-                -Variables @{ networkstatus = 'Unreachable'; ipaddress = $address }
+                -Name $status -Comment $comment `
+                -Variables @{ networkstatus = $status; ipaddress = $comment }
         }
     } catch { }
     return New-BasicCheckEvent -Result 'failure' -Verification 'pingcomputer' `
