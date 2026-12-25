@@ -68,6 +68,12 @@ To scan:
 
 Remote queries prefer current PowerShell CIM cmdlets using `New-CimSessionOption -Protocol DCOM`; `Get-WmiObject` remains as a fallback when a CIM session is not available.
 
+## PsExec
+
+PsExec binaries are **not uploaded to GitHub** because of the Sysinternals license. Download the current PsTools package from <https://download.sysinternals.com/files/PSTools.zip> and extract `PsExec64.exe` (and `PsExec.exe` if needed) into `tools\PsExec\`. That folder is ignored by Git; the note here is the tracked copy.
+
+The basic `psexec` check uses `tools\PsExec\PsExec64.exe` first and falls back to `PsExec.exe`. The currently downloaded executable reports **PsExec v2.43**, even though the Sysinternals page may advertise a newer release.
+
 ## CLI verification
 
 Run one check without the GUI:

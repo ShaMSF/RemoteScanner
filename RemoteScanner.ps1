@@ -179,7 +179,11 @@ function Get-ObjectSummary {
 }
 
 function Invoke-ScanChecks {
-    param([string]$Computer, [string]$CheckType)
+    param(
+        [string]$Computer,
+        [string]$CheckType,
+        [hashtable]$Parameters = @{}
+    )
     if ($CheckType.ToLowerInvariant() -eq 'all') {
         # Disk notes use field1/field2; run them before the user/uptime checks
         # so the final summary notes retain the logged-on user and uptime.
@@ -190,7 +194,7 @@ function Invoke-ScanChecks {
     $events = @()
     foreach ($type in $types) {
         if ($script:ScannerState.StopRequested) { break }
-        $rawEvents = @(Invoke-RemoteScannerCheck -Computer $Computer -Type $type)
+        $rawEvents = @(Invoke-RemoteScannerCheck -Computer $Computer -Type $type -Parameters $Parameters)
         foreach ($item in $rawEvents) {
             if ($item -is [hashtable] -and $item.ContainsKey('Result')) {
                 $events += $item
@@ -204,11 +208,12 @@ function Invoke-ScanForComputer {
     param(
         [string]$Computer,
         [string]$CheckType,
-        [string]$DataFile
+        [string]$DataFile,
+        [hashtable]$Parameters = @{}
     )
     $document = Load-ScannerData -Path $DataFile
     $objectNode = Ensure-ComputerObject -Document $document -Computer $Computer
-    $events = @(Invoke-ScanChecks -Computer $Computer -CheckType $CheckType)
+    $events = @(Invoke-ScanChecks -Computer $Computer -CheckType $CheckType -Parameters $Parameters)
     Write-ScanEvents -ObjectNode $objectNode -Events $events
     Save-ScannerData -Document $document -Path $DataFile
     return Get-ObjectSummary -ObjectNode $objectNode

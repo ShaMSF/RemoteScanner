@@ -20,6 +20,34 @@ function New-BasicCheckEvent {
     }
 }
 
+function Test-RemoteScannerLocalComputer {
+    param([string]$Computer)
+    return ($Computer -ieq $env:COMPUTERNAME -or $Computer -ieq 'localhost' -or $Computer -ieq '.')
+}
+
+function Invoke-RemotePowerShellCommand {
+    param(
+        [string]$Computer,
+        [scriptblock]$ScriptBlock,
+        [object[]]$ArgumentList = @(),
+        [switch]$Local
+    )
+    if ($Local) {
+        try { return & $ScriptBlock @ArgumentList } catch { return $null }
+    }
+    $session = $null
+    try {
+        $option = New-PSSessionOption -OpenTimeout 3000 -CancelTimeout 3000 -ErrorAction Stop
+        $session = New-PSSession -ComputerName $Computer -SessionOption $option -ErrorAction Stop
+        return Invoke-Command -Session $session -ScriptBlock $ScriptBlock `
+            -ArgumentList $ArgumentList -ErrorAction Stop
+    } catch {
+        return $null
+    } finally {
+        if ($session) { $null = Remove-PSSession -Session $session -ErrorAction SilentlyContinue }
+    }
+}
+
 function Invoke-RemoteQuery {
     param(
         [string]$Computer,
@@ -310,10 +338,56 @@ function Invoke-BasicDiskCheck {
         -Variables @{ field1 = [string]$result.FreeMb; field2 = [string]$result.SizeMb }
 }
 
+function Invoke-BasicFileExistsCheck {
+    param(
+        [string]$Computer,
+        [string]$Path,
+        [string]$CheckType = 'fileexists'
+    )
+    if ([string]::IsNullOrWhiteSpace($Path)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $CheckType `
+            -Name $Path -Comment 'Missing path parameter'
+    }
+
+    $isFolder = $CheckType -match 'folder'
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Path, $Folder)
+        if ($Folder) {
+            return [int](Test-Path -LiteralPath $Path -PathType Container)
+        }
+        return [int](Test-Path -LiteralPath $Path -PathType Leaf)
+    } -ArgumentList @($Path, [bool]$isFolder)
+
+    if ($null -ne $nativeResult) {
+        $exists = ([int]$nativeResult -eq 1)
+    } else {
+        # WQL requires backslashes in path literals to be escaped.
+        $escapedPath = $Path.Replace('\', '\\').Replace("'", "\'")
+        $filter = "Name='$escapedPath'"
+        $className = if ($isFolder) { 'Win32_Directory' } else { 'CIM_DataFile' }
+        $processor = { param($items) return (@($items).Count -gt 0) }
+        $exists = Invoke-RemoteQuery -Computer $Computer -ClassName $className `
+            -Filter $filter -Processor $processor
+    }
+
+    if ($exists) {
+        return New-BasicCheckEvent -Result 'success' -Verification $CheckType `
+            -Name $Path -Comment 'Exists'
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $CheckType `
+        -Name $Path -Comment 'Does not exist or could not be queried'
+}
+
+. (Join-Path $PSScriptRoot 'RegistryChecks.ps1')
+. (Join-Path $PSScriptRoot 'ProcessChecks.ps1')
+. (Join-Path $PSScriptRoot 'ServiceChecks.ps1')
+. (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
+
 function Invoke-RemoteScannerCheck {
     param(
         [Parameter(Mandatory = $true)][string]$Computer,
-        [Parameter(Mandatory = $true)][string]$Type
+        [Parameter(Mandatory = $true)][string]$Type,
+        [hashtable]$Parameters = @{}
     )
     switch ($Type.ToLowerInvariant()) {
         'ping'         { return Invoke-BasicPingCheck -Computer $Computer }
@@ -322,6 +396,63 @@ function Invoke-RemoteScannerCheck {
         'uptime'       { return Invoke-BasicUptimeCheck -Computer $Computer }
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
         'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }
+        'fileexists'   { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
+        'folderexists' { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
+        'remotefileexists'   { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
+        'remotefolderexists' { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
+        'psexec' {
+            $command = $Parameters['command']
+            if (-not $command -and $Parameters.ContainsKey('cmd')) { $command = $Parameters['cmd'] }
+            $arguments = $Parameters['arguments']
+            if (-not $arguments -and $Parameters.ContainsKey('args')) { $arguments = $Parameters['args'] }
+            $timeout = $Parameters['timeout']
+            if (-not $timeout) { $timeout = 30 }
+            return Invoke-BasicPsExecCheck -Computer $Computer -Command $command `
+                -Arguments $arguments -TimeoutSeconds $timeout
+        }
+        'servicestate' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            $expectedState = $Parameters['state']
+            if (-not $expectedState -and $Parameters.ContainsKey('expectedstate')) { $expectedState = $Parameters['expectedstate'] }
+            return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
+                -ExpectedState $expectedState -CheckType $Type
+        }
+        'servicestartmode' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            $expectedStartMode = $Parameters['startmode']
+            if (-not $expectedStartMode -and $Parameters.ContainsKey('expectedstartmode')) { $expectedStartMode = $Parameters['expectedstartmode'] }
+            return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
+                -ExpectedStartMode $expectedStartMode -CheckType $Type
+        }
+        'servicestartmodeerror' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            $expectedStartMode = $Parameters['startmode']
+            if (-not $expectedStartMode -and $Parameters.ContainsKey('expectedstartmode')) { $expectedStartMode = $Parameters['expectedstartmode'] }
+            return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
+                -ExpectedStartMode $expectedStartMode -CheckType $Type
+        }
+        'processrunning' {
+            $processName = $Parameters['process']
+            if (-not $processName -and $Parameters.ContainsKey('processname')) { $processName = $Parameters['processname'] }
+            return Invoke-BasicProcessCheck -Computer $Computer -ProcessName $processName
+        }
+        'processrunningerror' {
+            $processName = $Parameters['process']
+            if (-not $processName -and $Parameters.ContainsKey('processname')) { $processName = $Parameters['processname'] }
+            return Invoke-BasicProcessCheck -Computer $Computer -ProcessName $processName -Invert
+        }
+        'registrykeyvalue' {
+            $expected = $Parameters['expected']
+            if (-not $expected -and $Parameters.ContainsKey('keyvalue')) { $expected = $Parameters['keyvalue'] }
+            $keyType = $Parameters['keytype']
+            if (-not $keyType) { $keyType = 'REG_SZ' }
+            return Invoke-BasicRegistryValueCheck -Computer $Computer `
+                -KeyPath $Parameters['key'] -ValueName $Parameters['value'] `
+                -Expected $expected -KeyType $keyType
+        }
         default {
             return New-BasicCheckEvent -Result 'failure' -Verification $Type `
                 -Name $Type -Comment "Unknown check type: $Type"

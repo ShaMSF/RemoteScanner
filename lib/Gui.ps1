@@ -390,6 +390,7 @@ function Show-RemoteScannerGui {
     if (-not $state) { $state = @{ StopRequested = $false } }
     $state.SelectedCheck = 'all'
     $state.SelectedLabel = 'All Basic Checks'
+    $state['SelectedParameters'] = @{}
     $state.Scanning = $false
     $state.StopRequested = $false
     $state.DataFile = $DataFile
@@ -523,11 +524,23 @@ function Show-RemoteScannerGui {
             $groupItem = New-RemoteScannerMenuItem -Text $group.GetAttribute('name')
             foreach ($check in $group.SelectNodes('check')) {
                 $checkItem = New-RemoteScannerMenuItem -Text $check.GetAttribute('name')
-                $checkItem.Tag = $check.GetAttribute('type')
+                $parameters = @{}
+                foreach ($attribute in $check.Attributes) {
+                    if ($attribute.Name -notin @('name', 'type', 'description')) {
+                        $parameters[$attribute.Name] = $attribute.Value
+                    }
+                }
+                $checkItem.Tag = @{ Type = $check.GetAttribute('type'); Parameters = $parameters }
                 $checkItem.add_Click({
                     param($sender, $eventArgs)
-                    $state.SelectedCheck = [string]$sender.Tag
-                    $state.SelectedLabel = [string]$sender.Text
+                    if ($sender.Tag -is [hashtable]) {
+                        $state['SelectedCheck'] = [string]$sender.Tag['Type']
+                        $state['SelectedParameters'] = $sender.Tag['Parameters']
+                    } else {
+                        $state['SelectedCheck'] = [string]$sender.Tag
+                        $state['SelectedParameters'] = @{}
+                    }
+                    $state['SelectedLabel'] = [string]$sender.Text
                     $scanNodeLabel.Text = "Scan node: $($sender.Text)"
                     $statusLabel.Text = "Selected: $($sender.Text)"
                 }.GetNewClosure())
@@ -560,7 +573,8 @@ function Show-RemoteScannerGui {
                 $state.StopRequested = $false
                 $statusLabel.Text = "Scanning $target with $state.SelectedLabel..."
                 $summary = Invoke-ScanForComputer -Computer $target `
-                    -CheckType $state.SelectedCheck -DataFile $state.DataFile
+                    -CheckType $state.SelectedCheck -DataFile $state.DataFile `
+                    -Parameters $state.SelectedParameters
                 Update-RemoteScannerSummaryRow -Grid $summaryGrid `
                     -Computer $target -Summary $summary
                 if ($state.StopRequested) { break }
