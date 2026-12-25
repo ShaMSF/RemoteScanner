@@ -16,7 +16,7 @@ $controls = @(Get-RemoteScannerControls -Parent $form)
 $summaryGrid = $controls | Where-Object { $_.GetType().Name -eq 'DataGridView' } |
     Select-Object -First 1
 if (-not $summaryGrid) { throw 'No summary grid found' }
-print "Summary rows: $($summaryGrid.Rows.Count)"
+Write-Host "Summary rows: $($summaryGrid.Rows.Count)"
 if ($summaryGrid.Rows.Count -gt 0) { $summaryGrid.Rows[0].Cells[0].Value = $true }
 $toolStrip = $controls | Where-Object { $_.GetType().Name -eq 'ToolStrip' } |
     Select-Object -First 1

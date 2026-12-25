@@ -26,6 +26,14 @@ The GUI has the same basic areas as the earlier Python version:
 - A detail grid for the XML check events
 - A status bar showing records and the current data file
 
+Additional **File** menu commands for managing the computer table:
+
+- **Open File...** — reads a text file containing hostnames separated by spaces, commas, semicolons, or line breaks and adds them to the table and data file.
+- **Paste** — reads hostname text from the clipboard and adds those machines to the table.
+- **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, and removes them from the XML data file.
+- **Copy** — copies the selected computer names to the clipboard, one per line.
+- **Copy All** — copies all summary rows as tab-separated text, including the machine name and row details.
+
 The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
 
 To scan:
@@ -71,6 +79,8 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 - `data\RemoteScanner.xml` uses the scanner-style `<object name="COMPUTER"><scan>...events...</scan><data>...</data></object>` structure, so result data remains reusable.
 
 `tests\GuiHandlerTest.ps1` is a real GUI event-handler test: it loads the demo data, selects the row, invokes **Start Scan**, and prints the resulting summary.
+
+`tests\FileMenuTest.ps1` checks the new File-menu commands: hostname parsing, adding machines, copying selected names, copying all row details, and deleting unselected rows.
 
 ## Verification
 

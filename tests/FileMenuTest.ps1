@@ -1,0 +1,46 @@
+$ErrorActionPreference = 'Stop'
+$dataFile = Join-Path $PSScriptRoot '..\data\gui_file_menu_test.xml'
+Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\data\RemoteScanner.xml') -Destination $dataFile -Force
+$result = . (Join-Path $PSScriptRoot '..\RemoteScanner.ps1') -DataFile $dataFile -NoRun
+$form = $result | Where-Object { $_ -is [System.Windows.Forms.Form] } | Select-Object -First 1
+if (-not $form) { throw 'No form returned' }
+
+function Get-RemoteScannerControls {
+    param([System.Windows.Forms.Control]$Parent)
+    foreach ($control in $Parent.Controls) {
+        $control
+        Get-RemoteScannerControls -Parent $control
+    }
+}
+$controls = @(Get-RemoteScannerControls -Parent $form)
+$summaryGrid = $controls | Where-Object { $_.GetType().Name -eq 'DataGridView' } |
+    Select-Object -First 1
+$menuStrip = $controls | Where-Object { $_.GetType().Name -eq 'MenuStrip' } |
+    Select-Object -First 1
+$fileMenu = $menuStrip.Items | Where-Object { $_.Text -eq 'File' } | Select-Object -First 1
+$labels = @($fileMenu.DropDownItems | ForEach-Object { $_.Text })
+Write-Host "File menu items: $($labels -join ' | ')"
+
+$names = @(Read-RemoteScannerHostnames -Text "TEST-PC01, TEST-PC02`n# comment`nTEST-PC03")
+Write-Host "Parsed hostnames: $($names -join ', ')"
+$state = @{ DataFile = $dataFile }
+$document = Load-ScannerData -Path $dataFile
+$added = Add-RemoteScannerHostnames -Document $document -Hostnames $names `
+    -Grid $summaryGrid -State $state
+Write-Host "Added: $added; summary rows now: $($summaryGrid.Rows.Count)"
+
+if ($summaryGrid.Rows.Count -gt 0) { $summaryGrid.Rows[0].Cells[0].Value = $true }
+try {
+    $copied = Copy-RemoteScannerSelection -Grid $summaryGrid
+    $clip = [System.Windows.Forms.Clipboard]::GetText()
+    Write-Host "Copy selection result: $copied; clipboard: $clip"
+} catch { Write-Host "Copy selection error: $($_.Exception.Message)" }
+try {
+    $copied = Copy-RemoteScannerAllRows -Grid $summaryGrid
+    $clip = [System.Windows.Forms.Clipboard]::GetText()
+    Write-Host "Copy all result: $copied; clipboard length: $($clip.Length)"
+} catch { Write-Host "Copy all error: $($_.Exception.Message)" }
+
+$removed = Remove-RemoteScannerUnselected -Grid $summaryGrid -DataFile $dataFile -State $state
+Write-Host "Removed unselected: $removed; rows left: $($summaryGrid.Rows.Count)"
+$form.Close()

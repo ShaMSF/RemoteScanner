@@ -25,5 +25,9 @@
       </scan>
       <data />
     </object>
+    <object name="POI-LT">
+      <scan />
+      <data />
+    </object>
   </scan>
 </scanner>

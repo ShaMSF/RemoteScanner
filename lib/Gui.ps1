@@ -69,6 +69,117 @@ function Update-RemoteScannerSummaryRow {
     }
 }
 
+function Read-RemoteScannerHostnames {
+    param([string]$Text)
+    $names = @()
+    foreach ($line in ($Text -split '\r?\n')) {
+        $line = $line.Trim()
+        if ($line.Length -eq 0) { continue }
+        $line = ($line -split '#')[0]
+        if ([string]::IsNullOrWhiteSpace($line)) { continue }
+        foreach ($token in ($line -split '[,;\s]+')) {
+            $clean = $token.Trim()
+            if ($clean.Length -gt 0) { $names += $clean }
+        }
+    }
+    return $names
+}
+
+function Test-RemoteScannerRowSelected {
+    param([System.Windows.Forms.DataGridViewRow]$Row)
+    $value = $Row.Cells[0].Value
+    if ($value -is [bool]) { return $value }
+    $text = [string]$value
+    return ($text -eq 'True' -or $text -eq '1' -or $text -eq '-1')
+}
+
+function Add-RemoteScannerHostnames {
+    param(
+        [System.Xml.XmlDocument]$Document,
+        [string[]]$Hostnames,
+        [System.Windows.Forms.DataGridView]$Grid,
+        [hashtable]$State
+    )
+    $added = 0
+    foreach ($hostname in $Hostnames) {
+        $clean = [string]$hostname.Trim()
+        if ($clean.Length -eq 0) { continue }
+        $existing = Find-ComputerObject -Document $Document -Computer $clean
+        if (-not $existing) { $added++ }
+        $null = Ensure-ComputerObject -Document $Document -Computer $clean
+    }
+    if ($added -gt 0) {
+        Save-ScannerData -Document $Document -Path $State.DataFile
+        $State.Document = $Document
+        Refresh-RemoteScannerSummary -Grid $Grid -Document $Document
+    }
+    return $added
+}
+
+function Remove-RemoteScannerUnselected {
+    param(
+        [System.Windows.Forms.DataGridView]$Grid,
+        [string]$DataFile,
+        [hashtable]$State
+    )
+    $document = Load-ScannerData -Path $DataFile
+    $removed = 0
+    for ($index = $Grid.Rows.Count - 1; $index -ge 0; $index--) {
+        $row = $Grid.Rows[$index]
+        if ($row.IsNewRow) { continue }
+        if (Test-RemoteScannerRowSelected -Row $row) { continue }
+        $computer = [string]$row.Cells[1].Value
+        $objectNode = Find-ComputerObject -Document $document -Computer $computer
+        if ($objectNode) {
+            [void]$objectNode.ParentNode.RemoveChild($objectNode)
+        }
+        $Grid.Rows.RemoveAt($index)
+        $removed++
+    }
+    if ($removed -gt 0) {
+        Save-ScannerData -Document $document -Path $DataFile
+        $State.Document = $document
+    }
+    return $removed
+}
+
+function Copy-RemoteScannerSelection {
+    param([System.Windows.Forms.DataGridView]$Grid)
+    $names = @()
+    foreach ($row in $Grid.Rows) {
+        if ($row.IsNewRow) { continue }
+        if (Test-RemoteScannerRowSelected -Row $row) {
+            $names += [string]$row.Cells[1].Value
+        }
+    }
+    if ($names.Count -eq 0) { return $false }
+    [System.Windows.Forms.Clipboard]::SetText($names -join "`r`n")
+    return $true
+}
+
+function Copy-RemoteScannerAllRows {
+    param([System.Windows.Forms.DataGridView]$Grid)
+    $lines = @()
+    $headers = @()
+    for ($index = 1; $index -lt $Grid.Columns.Count; $index++) {
+        $headers += $Grid.Columns[$index].HeaderText
+    }
+    if ($headers.Count -gt 0) { $lines += ($headers -join "`t") }
+    foreach ($row in $Grid.Rows) {
+        if ($row.IsNewRow) { continue }
+        $values = @()
+        for ($index = 0; $index -lt $Grid.Columns.Count; $index++) {
+            $value = [string]$row.Cells[$index].Value
+            $value = $value.Replace("`t", ' ').Replace("`r", ' ').Replace("`n", ' ')
+            $values += $value
+        }
+        $lines += ($values -join "`t")
+    }
+    if ($lines.Count -eq 0) { return $false }
+    [System.Windows.Forms.Clipboard]::SetText($lines -join "`r`n")
+    return $true
+}
+
 function Show-RemoteScannerGui {
     param([string]$DataFile, [string]$ConfigFile, [switch]$NoRun)
 
@@ -227,8 +338,7 @@ function Show-RemoteScannerGui {
         $targets = @()
         foreach ($row in $summaryGrid.Rows) {
             if ($row.IsNewRow) { continue }
-            $selected = $row.Cells[0].Value
-            if ($selected -eq $true -or [string]$selected -eq 'True') {
+            if (Test-RemoteScannerRowSelected -Row $row) {
                 $targets += [string]$row.Cells[1].Value
             }
         }
@@ -318,6 +428,42 @@ function Show-RemoteScannerGui {
             & $updateGuiStatus
         }
     }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Open File...' -Command {
+        $dialog = New-Object System.Windows.Forms.OpenFileDialog
+        $dialog.Filter = 'Text Files (*.txt)|*.txt|All Files (*.*)|*.*'
+        if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+            $text = Get-Content -Raw -LiteralPath $dialog.FileName
+            $names = @(Read-RemoteScannerHostnames -Text $text)
+            if ($names.Count -eq 0) {
+                $statusLabel.Text = 'No hostnames found in the selected text file'
+                return
+            }
+            $document = Load-ScannerData -Path $state.DataFile
+            $added = Add-RemoteScannerHostnames -Document $document `
+                -Hostnames $names -Grid $summaryGrid -State $state
+            $statusLabel.Text = "Added $added computer(s) from $($dialog.FileName)"
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Paste' -Command {
+        try {
+            $text = [System.Windows.Forms.Clipboard]::GetText()
+            if ([string]::IsNullOrWhiteSpace($text)) {
+                $statusLabel.Text = 'Clipboard is empty'
+                return
+            }
+            $names = @(Read-RemoteScannerHostnames -Text $text)
+            if ($names.Count -eq 0) {
+                $statusLabel.Text = 'No hostnames found on the clipboard'
+                return
+            }
+            $document = Load-ScannerData -Path $state.DataFile
+            $added = Add-RemoteScannerHostnames -Document $document `
+                -Hostnames $names -Grid $summaryGrid -State $state
+            $statusLabel.Text = "Added $added computer(s) from clipboard"
+        } catch {
+            $statusLabel.Text = "Paste failed: $($_.Exception.Message)"
+        }
+    }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Select All' -Command {
         foreach ($row in $summaryGrid.Rows) {
             if (-not $row.IsNewRow) { $row.Cells[0].Value = $true }
@@ -325,7 +471,31 @@ function Show-RemoteScannerGui {
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Invert Selection' -Command {
         foreach ($row in $summaryGrid.Rows) {
-            if (-not $row.IsNewRow) { $row.Cells[0].Value = -not [bool]$row.Cells[0].Value }
+            if (-not $row.IsNewRow) {
+                $row.Cells[0].Value = -not (Test-RemoteScannerRowSelected -Row $row)
+            }
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Delete Unselected' -Command {
+        $removed = Remove-RemoteScannerUnselected -Grid $summaryGrid `
+            -DataFile $state.DataFile -State $state
+        $detailGrid.Rows.Clear()
+        $statusLabel.Text = "Removed $removed unselected computer(s)"
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy' -Command {
+        $copied = Copy-RemoteScannerSelection -Grid $summaryGrid
+        if ($copied) {
+            $statusLabel.Text = 'Selected computer names copied to clipboard'
+        } else {
+            $statusLabel.Text = 'Select machines to copy'
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy All' -Command {
+        $copied = Copy-RemoteScannerAllRows -Grid $summaryGrid
+        if ($copied) {
+            $statusLabel.Text = 'All computer rows copied to clipboard'
+        } else {
+            $statusLabel.Text = 'No computer rows to copy'
         }
     }.GetNewClosure()
     [void]$fileMenu.DropDownItems.Add('-')
