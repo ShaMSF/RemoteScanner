@@ -414,6 +414,8 @@ function Show-RemoteScannerGui {
     $selectColumn = New-Object System.Windows.Forms.DataGridViewCheckBoxColumn
     $selectColumn.Name = 'Select'
     $selectColumn.HeaderText = 'Selection'
+    $selectColumn.TrueValue = $true
+    $selectColumn.FalseValue = $false
     $selectColumn.Width = 70
     $selectColumn.ReadOnly = $false
     [void]$summaryGrid.Columns.Add($selectColumn)
