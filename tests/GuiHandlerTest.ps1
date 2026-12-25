@@ -18,10 +18,9 @@ $summaryGrid = $controls | Where-Object { $_.GetType().Name -eq 'DataGridView' }
 if (-not $summaryGrid) { throw 'No summary grid found' }
 Write-Host "Summary rows: $($summaryGrid.Rows.Count)"
 if ($summaryGrid.Rows.Count -gt 0) { $summaryGrid.Rows[0].Cells[0].Value = $true }
-$toolStrip = $controls | Where-Object { $_.GetType().Name -eq 'ToolStrip' } |
-    Select-Object -First 1
-$start = $toolStrip.Items | Where-Object { $_.Text -eq 'Start Scan' } |
-    Select-Object -First 1
+$start = $controls | Where-Object {
+    $_ -is [System.Windows.Forms.Button] -and $_.Text -eq 'Start Scan'
+} | Select-Object -First 1
 if (-not $start) { throw 'No Start Scan button found' }
 $start.PerformClick()
 $document = Load-ScannerData -Path $dataFile

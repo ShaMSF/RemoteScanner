@@ -35,8 +35,9 @@ $items = @(Get-RemoteScannerMenuItems -Items $scanMenu.DropDownItems)
 $pingItem = $items | Where-Object { $_.Text -eq 'Ping' } | Select-Object -First 1
 if (-not $pingItem) { throw 'Ping menu item not found' }
 $pingItem.PerformClick()
-$toolStrip = $controls | Where-Object { $_.GetType().Name -eq 'ToolStrip' } | Select-Object -First 1
-$start = $toolStrip.Items | Where-Object { $_.Text -eq 'Start Scan' } | Select-Object -First 1
+$start = $controls | Where-Object {
+    $_ -is [System.Windows.Forms.Button] -and $_.Text -eq 'Start Scan'
+} | Select-Object -First 1
 if (-not $start) { throw 'No Start Scan button found' }
 $start.PerformClick()
 $document = Load-ScannerData -Path $dataFile

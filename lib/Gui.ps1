@@ -587,18 +587,37 @@ function Show-RemoteScannerGui {
     [void]$table.Controls.Add($detailGrid, 0, 1)
     $detailGrid.Dock = 'Fill'
 
-    # Tool strip with the same start/stop and selected-node concepts.
-    $toolStrip = New-Object System.Windows.Forms.ToolStrip
-    $toolStrip.GripStyle = 'Hidden'
-    $startButton = New-Object System.Windows.Forms.ToolStripButton
+    # Native buttons and selected-check label below the menu strip.
+    $toolPanel = New-Object System.Windows.Forms.Panel
+    $toolPanel.Dock = 'Top'
+    $toolPanel.Height = 45
+    $startButton = New-Object System.Windows.Forms.Button
+    $startButton.Name = 'StartScanButton'
     $startButton.Text = 'Start Scan'
-    $stopButton = New-Object System.Windows.Forms.ToolStripButton
+    $startButton.Left = 10
+    $startButton.Top = 7
+    $startButton.Width = 110
+    $startButton.Height = 30
+    $startButton.FlatStyle = 'Standard'
+    $startButton.UseVisualStyleBackColor = $true
+    $stopButton = New-Object System.Windows.Forms.Button
+    $stopButton.Name = 'StopScanButton'
     $stopButton.Text = 'Stop Scan'
-    $scanNodeLabel = New-Object System.Windows.Forms.ToolStripLabel
-    $scanNodeLabel.Text = 'Scan node: All Basic Checks'
-    [void]$toolStrip.Items.Add($startButton)
-    [void]$toolStrip.Items.Add($stopButton)
-    [void]$toolStrip.Items.Add($scanNodeLabel)
+    $stopButton.Left = 130
+    $stopButton.Top = 7
+    $stopButton.Width = 110
+    $stopButton.Height = 30
+    $stopButton.FlatStyle = 'Standard'
+    $stopButton.UseVisualStyleBackColor = $true
+    $scanNodeLabel = New-Object System.Windows.Forms.Label
+    $scanNodeLabel.Name = 'SelectedCheckLabel'
+    $scanNodeLabel.Text = $state.SelectedLabel
+    $scanNodeLabel.Left = 260
+    $scanNodeLabel.Top = 12
+    $scanNodeLabel.AutoSize = $true
+    [void]$toolPanel.Controls.Add($startButton)
+    [void]$toolPanel.Controls.Add($stopButton)
+    [void]$toolPanel.Controls.Add($scanNodeLabel)
 
     $statusStrip = New-Object System.Windows.Forms.StatusStrip
     $statusLabel = New-Object System.Windows.Forms.ToolStripStatusLabel
@@ -607,7 +626,7 @@ function Show-RemoteScannerGui {
 
     # Add the fill panel first, then docked strips, so WinForms lays them out.
     [void]$form.Controls.Add($table)
-    [void]$form.Controls.Add($toolStrip)
+    [void]$form.Controls.Add($toolPanel)
     [void]$form.Controls.Add($menuStrip)
     [void]$form.Controls.Add($statusStrip)
 
@@ -623,6 +642,13 @@ function Show-RemoteScannerGui {
         Add-RemoteScannerMenuCommand -Menu $scanMenu -Text 'Stop Scan' -Command {
             $state.StopRequested = $true
             $statusLabel.Text = 'Stop requested'
+        }
+        Add-RemoteScannerMenuCommand -Menu $scanMenu -Text 'All Basic Checks' -Command {
+            $state.SelectedCheck = 'all'
+            $state.SelectedLabel = 'All Basic Checks'
+            $state['SelectedParameters'] = @{}
+            $scanNodeLabel.Text = 'All Basic Checks'
+            $statusLabel.Text = 'Selected: All Basic Checks'
         }
         [void]$scanMenu.DropDownItems.Add('-')
         $sources = @()
@@ -670,7 +696,7 @@ function Show-RemoteScannerGui {
                         $state['SelectedParameters'] = @{}
                     }
                     $state['SelectedLabel'] = [string]$sender.Text
-                    $scanNodeLabel.Text = "Scan node: $($sender.Text)"
+                    $scanNodeLabel.Text = [string]$sender.Text
                     $statusLabel.Text = "Selected: $($sender.Text)"
                 })
                 [void]$groupItem.DropDownItems.Add($checkItem)
@@ -714,7 +740,7 @@ function Show-RemoteScannerGui {
         }
         if ($changed) {
             & $rebuildGuiScanMenu
-            $scanNodeLabel.Text = "Configs: $($state.ConfigFile); $($state.CustomConfigFile)"
+            $scanNodeLabel.Text = [string]$state.SelectedLabel
             & $updateGuiStatus
         }
     }.GetNewClosure()
@@ -1123,7 +1149,7 @@ function Show-RemoteScannerGui {
                 $state.ConfigErrors['CustomConfigFile'] = $null
                 & $reloadGuiConfigs
                 & $rebuildGuiScanMenu
-                $scanNodeLabel.Text = "Config: $state.ConfigFile"
+                $scanNodeLabel.Text = [string]$state.SelectedLabel
             } catch {
                 [void][System.Windows.Forms.MessageBox]::Show(
                     $form, "Could not load config: $($_.Exception.Message)", 'Config XML Error',
@@ -1149,7 +1175,7 @@ function Show-RemoteScannerGui {
                 $state.ConfigErrors['CustomConfigFile'] = $null
                 & $reloadGuiConfigs
                 & $rebuildGuiScanMenu
-                $scanNodeLabel.Text = "Custom config: $state.CustomConfigFile"
+                $scanNodeLabel.Text = [string]$state.SelectedLabel
             } catch {
                 [void][System.Windows.Forms.MessageBox]::Show(
                     $form, "Could not load custom config: $($_.Exception.Message)", 'Config XML Error',

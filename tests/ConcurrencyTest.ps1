@@ -60,15 +60,21 @@ if (-not $summaryGrid) {
         Select-Object -First 1
 }
 if (-not $summaryGrid) { throw 'Summary grid not found' }
-$startButton = $null
-foreach ($control in $controls) {
-    if ($control -is [System.Windows.Forms.ToolStrip]) {
-        foreach ($item in $control.Items) {
-            if ($item.Text -eq 'Start Scan') { $startButton = $item }
-        }
-    }
-}
+$startButton = $controls | Where-Object {
+    $_ -is [System.Windows.Forms.Button] -and $_.Text -eq 'Start Scan'
+} | Select-Object -First 1
 if (-not $startButton) { throw 'Start Scan button not found' }
+$selectedCheckLabel = $controls | Where-Object { $_.Name -eq 'SelectedCheckLabel' } | Select-Object -First 1
+Write-Host "Start button type: $($startButton.GetType().FullName)"
+$stopButton = $controls | Where-Object {
+    $_ -is [System.Windows.Forms.Button] -and $_.Text -eq 'Stop Scan'
+} | Select-Object -First 1
+if ($stopButton) { Write-Host "Stop button type: $($stopButton.GetType().FullName)" }
+if ($selectedCheckLabel) {
+    Write-Host "Initial selected-check label: $($selectedCheckLabel.Text)"
+} else {
+    Write-Host 'Selected-check label not found'
+}
 $checkItem = $null
 foreach ($control in $controls) {
     if ($control -is [System.Windows.Forms.MenuStrip]) {
@@ -78,6 +84,9 @@ foreach ($control in $controls) {
 }
 if (-not $checkItem) { throw 'File Exists - hosts menu item not found' }
 $checkItem.PerformClick()
+if ($selectedCheckLabel) {
+    Write-Host "Selected check label after selection: $($selectedCheckLabel.Text)"
+}
 foreach ($row in $summaryGrid.Rows) {
     if (-not $row.IsNewRow) { $row.Cells[0].Value = $true }
 }
