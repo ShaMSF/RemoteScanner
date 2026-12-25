@@ -1058,7 +1058,7 @@ function Show-RemoteScannerGui {
             }
         }
     }.GetNewClosure()
-    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Custom Checks...' -Command {
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Edit Custom Checks' -Command {
         $editorResult = Show-RemoteScannerCustomChecksEditor `
             -Path $state.CustomConfigFile -State $state -NoRun:$state.NoRun
         $editorForms = @($editorResult | Where-Object { $_ -is [System.Windows.Forms.Form] })
