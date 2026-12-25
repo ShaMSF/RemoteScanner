@@ -1125,7 +1125,7 @@ function Show-RemoteScannerGui {
         if ($item) { [void]$fileMenu.DropDownItems.Add($item) }
     }
 
-    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Open Config File...' -Command {
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Load Basic Config File' -Command {
         if ($state.NoRun) {
             & $reloadGuiConfigs
             & $rebuildGuiScanMenu
@@ -1155,7 +1155,7 @@ function Show-RemoteScannerGui {
             }
         }
     }.GetNewClosure()
-    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Custom Config...' -Command {
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Load Custom Config File' -Command {
         if ($state.NoRun) {
             & $reloadGuiConfigs
             & $rebuildGuiScanMenu
@@ -1193,6 +1193,7 @@ function Show-RemoteScannerGui {
             & $rebuildGuiScanMenu
         }
     }.GetNewClosure()
+    [void]$preferencesMenu.DropDownItems.Add('-')
     Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Concurrency...' -Command {
         $document = Load-ScannerData -Path $state.DataFile
         $dataNode = $document.DocumentElement.SelectSingleNode('data')

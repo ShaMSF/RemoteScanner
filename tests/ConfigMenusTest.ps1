@@ -26,6 +26,18 @@ $preferenceTexts = @($preferencesMenu.DropDownItems | ForEach-Object { $_.Text }
 $scanTexts = @($scanMenu.DropDownItems | ForEach-Object { $_.Text })
 Write-Host "File Open Config present: $($fileTexts -contains 'Open Config File...')"
 Write-Host "Preferences items: $($preferenceTexts -join ' | ')"
+$concurrencyIndex = -1
+for ($preferenceIndex = 0; $preferenceIndex -lt $preferencesMenu.DropDownItems.Count; $preferenceIndex++) {
+    if ($preferencesMenu.DropDownItems[$preferenceIndex].Text -eq 'Concurrency...') {
+        $concurrencyIndex = $preferenceIndex
+        break
+    }
+}
+$separatorBeforeConcurrency = $false
+if ($concurrencyIndex -gt 0) {
+    $separatorBeforeConcurrency = $preferencesMenu.DropDownItems[$concurrencyIndex - 1] -is [System.Windows.Forms.ToolStripSeparator]
+}
+Write-Host "Separator before Concurrency: $separatorBeforeConcurrency"
 Write-Host "Scan top-level items: $($scanTexts -join ' | ')"
 $topLevelAllBasic = @($scanMenu.DropDownItems | Where-Object { $_.Text -eq 'All Basic Checks' }).Count
 $basicGroup = $scanMenu.DropDownItems | Where-Object { $_.Text -eq 'Basic Remote Checks' } | Select-Object -First 1
