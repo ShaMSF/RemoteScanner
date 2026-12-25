@@ -144,11 +144,13 @@ function Remove-RemoteScannerUnselected {
 }
 
 function Copy-RemoteScannerSelection {
-    param([System.Windows.Forms.DataGridView]$Grid)
+    param([System.Windows.Forms.DataGridView]$Grid, [switch]$All)
     $names = @()
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
-        if (Test-RemoteScannerRowSelected -Row $row) {
+        if ($All) {
+            $names += [string]$row.Cells[1].Value
+        } elseif (Test-RemoteScannerRowSelected -Row $row) {
             $names += [string]$row.Cells[1].Value
         }
     }
@@ -158,7 +160,7 @@ function Copy-RemoteScannerSelection {
 }
 
 function Copy-RemoteScannerAllRows {
-    param([System.Windows.Forms.DataGridView]$Grid)
+    param([System.Windows.Forms.DataGridView]$Grid, [switch]$SelectedOnly)
     $lines = @()
     $headers = @()
     for ($index = 1; $index -lt $Grid.Columns.Count; $index++) {
@@ -167,6 +169,9 @@ function Copy-RemoteScannerAllRows {
     if ($headers.Count -gt 0) { $lines += ($headers -join "`t") }
     foreach ($row in $Grid.Rows) {
         if ($row.IsNewRow) { continue }
+        if ($SelectedOnly) {
+            if (-not (Test-RemoteScannerRowSelected -Row $row)) { continue }
+        }
         $values = @()
         for ($index = 0; $index -lt $Grid.Columns.Count; $index++) {
             $value = [string]$row.Cells[$index].Value
@@ -181,12 +186,13 @@ function Copy-RemoteScannerAllRows {
 }
 
 function Show-RemoteScannerGui {
-    param([string]$DataFile, [string]$ConfigFile, [switch]$NoRun)
+    param([string]$DataFile, [string]$ConfigFile, [switch]$NoRun, [hashtable]$State)
 
     # GetNewClosure() creates a new script module for $script: variables.
     # A shared hashtable keeps GUI state and Stop Scan consistent across
     # event-handler closures.
-    $state = $script:ScannerState
+    $state = $State
+    if (-not $state) { $state = @{ StopRequested = $false } }
     $state.SelectedCheck = 'all'
     $state.SelectedLabel = 'All Basic Checks'
     $state.Scanning = $false
@@ -482,20 +488,36 @@ function Show-RemoteScannerGui {
         $detailGrid.Rows.Clear()
         $statusLabel.Text = "Removed $removed unselected computer(s)"
     }.GetNewClosure()
-    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy' -Command {
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy Selected Hostname' -Command {
         $copied = Copy-RemoteScannerSelection -Grid $summaryGrid
         if ($copied) {
-            $statusLabel.Text = 'Selected computer names copied to clipboard'
+            $statusLabel.Text = 'Selected hostnames copied to clipboard'
         } else {
-            $statusLabel.Text = 'Select machines to copy'
+            $statusLabel.Text = 'Select hostnames to copy'
         }
     }.GetNewClosure()
-    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy All' -Command {
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy All Hostname' -Command {
+        $copied = Copy-RemoteScannerSelection -Grid $summaryGrid -All
+        if ($copied) {
+            $statusLabel.Text = 'All hostnames copied to clipboard'
+        } else {
+            $statusLabel.Text = 'No hostnames to copy'
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy Selected Rows' -Command {
+        $copied = Copy-RemoteScannerAllRows -Grid $summaryGrid -SelectedOnly
+        if ($copied) {
+            $statusLabel.Text = 'Selected rows copied to clipboard'
+        } else {
+            $statusLabel.Text = 'Select rows to copy'
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Copy All Rows' -Command {
         $copied = Copy-RemoteScannerAllRows -Grid $summaryGrid
         if ($copied) {
-            $statusLabel.Text = 'All computer rows copied to clipboard'
+            $statusLabel.Text = 'All rows copied to clipboard'
         } else {
-            $statusLabel.Text = 'No computer rows to copy'
+            $statusLabel.Text = 'No rows to copy'
         }
     }.GetNewClosure()
     [void]$fileMenu.DropDownItems.Add('-')
@@ -509,6 +531,31 @@ function Show-RemoteScannerGui {
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Close' -Command {
         $form.Close()
     }.GetNewClosure()
+
+    # Keep the File menu in the requested order, including separators.
+    $desiredFileItems = @(
+        'New Data File...', 'Open Data File...', 'Open Config File...', '-',
+        'Open Computer...', 'Open File...', 'Paste', '-',
+        'Copy Selected Hostname', 'Copy All Hostname',
+        'Copy Selected Rows', 'Copy All Rows', '-',
+        'Select All', 'Invert Selection', '-',
+        'Delete All', 'Delete Unselected', '-',
+        'Close'
+    )
+    $fileItems = @($fileMenu.DropDownItems |
+        Where-Object { $_ -is [System.Windows.Forms.ToolStripMenuItem] })
+    while ($fileMenu.DropDownItems.Count -gt 0) {
+        $fileMenu.DropDownItems.RemoveAt(0)
+    }
+    foreach ($text in $desiredFileItems) {
+        if ($text -eq '-') {
+            [void]$fileMenu.DropDownItems.Add('-')
+            continue
+        }
+        $item = $fileItems | Where-Object { $_.Text -eq $text } |
+            Select-Object -First 1
+        if ($item) { [void]$fileMenu.DropDownItems.Add($item) }
+    }
 
     Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Concurrency...' -Command {
         $document = Load-ScannerData -Path $state.DataFile

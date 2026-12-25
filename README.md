@@ -32,8 +32,10 @@ Additional **File** menu commands for managing the computer table:
 - **Paste** — reads hostname text from the clipboard and adds those machines to the table.
 - **Delete All** — clears both the summary table and the XML data file, so **Open Computer** starts from an empty list.
 - **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, and removes their objects from the XML data file so they do not reappear later.
-- **Copy** — copies the selected computer names to the clipboard, one per line.
-- **Copy All** — copies all summary rows as tab-separated text, including the machine name and row details.
+- **Copy Selected Hostname** — copies the selected computer names to the clipboard, one per line.
+- **Copy All Hostname** — copies every hostname in the table to the clipboard, one per line.
+- **Copy Selected Rows** — copies only selected summary rows as tab-separated text, including machine names and row details.
+- **Copy All Rows** — copies every summary row as tab-separated text, including machine names and row details.
 
 The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
 

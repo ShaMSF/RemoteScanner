@@ -30,6 +30,18 @@ $added = Add-RemoteScannerHostnames -Document $document -Hostnames $names `
 Write-Host "Added: $added; summary rows now: $($summaryGrid.Rows.Count)"
 
 if ($summaryGrid.Rows.Count -gt 0) { $summaryGrid.Rows[0].Cells[0].Value = $true }
+$copyAllHostname = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Copy All Hostname' } | Select-Object -First 1
+$copyAllHostname.PerformClick()
+try {
+    $clip = [System.Windows.Forms.Clipboard]::GetText()
+    Write-Host "Copy All Hostname menu clipboard: $clip"
+} catch { Write-Host "Copy All Hostname menu error: $($_.Exception.Message)" }
+$copySelectedRows = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Copy Selected Rows' } | Select-Object -First 1
+$copySelectedRows.PerformClick()
+try {
+    $clip = [System.Windows.Forms.Clipboard]::GetText()
+    Write-Host "Copy Selected Rows menu: contains POI-PC=$($clip.Contains('POI-PC')); contains POI-LT=$($clip.Contains('POI-LT'))"
+} catch { Write-Host "Copy Selected Rows menu error: $($_.Exception.Message)" }
 try {
     $copied = Copy-RemoteScannerSelection -Grid $summaryGrid
     $clip = [System.Windows.Forms.Clipboard]::GetText()

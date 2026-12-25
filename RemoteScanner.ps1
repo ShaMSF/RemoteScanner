@@ -228,7 +228,7 @@ if ($Cli -or ($Computer -and $Computer.Count -gt 0)) {
 
 . (Join-Path $PSScriptRoot 'lib\Gui.ps1')
 if ($NoRun) {
-    Show-RemoteScannerGui -DataFile $DataFile -ConfigFile $ConfigFile -NoRun
+    Show-RemoteScannerGui -DataFile $DataFile -ConfigFile $ConfigFile -NoRun -State $script:ScannerState
 } else {
-    Show-RemoteScannerGui -DataFile $DataFile -ConfigFile $ConfigFile
+    Show-RemoteScannerGui -DataFile $DataFile -ConfigFile $ConfigFile -State $script:ScannerState
 }
