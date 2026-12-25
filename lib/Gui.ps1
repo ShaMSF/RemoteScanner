@@ -112,6 +112,36 @@ function Select-RemoteScannerComputers {
     }
 }
 
+function Add-RemoteScannerSummaryRow {
+    param(
+        [System.Windows.Forms.DataGridView]$Grid,
+        [string]$Computer,
+        [hashtable]$Summary,
+        [switch]$Select
+    )
+    $computerName = $Computer.ToUpperInvariant()
+    foreach ($row in $Grid.Rows) {
+        if ($row.IsNewRow) { continue }
+        $current = [string]$row.Cells[1].Value
+        if ($current.ToUpperInvariant() -eq $computerName) { return $false }
+    }
+    if (-not $Summary) { $Summary = @{} }
+    $row = New-Object System.Windows.Forms.DataGridViewRow
+    $row.CreateCells($Grid)
+    $row.Cells[0].Value = $Select.IsPresent
+    $values = @(
+        $computerName, $Summary['networkstatus'], $Summary['ipaddress'],
+        $Summary['status'], $Summary['field1'], $Summary['field2'],
+        $Summary['field3'], $Summary['timestarted'],
+        $Summary['successpoints'], $Summary['failurepoints']
+    )
+    for ($index = 0; $index -lt $values.Count; $index++) {
+        $row.Cells[$index + 1].Value = [string]$values[$index]
+    }
+    [void]$Grid.Rows.Add($row)
+    return $true
+}
+
 function Add-RemoteScannerHostnames {
     param(
         [System.Xml.XmlDocument]$Document,
@@ -120,19 +150,48 @@ function Add-RemoteScannerHostnames {
         [hashtable]$State
     )
     $added = 0
+    $newRows = @()
+    $newRowKeys = @{}
     foreach ($hostname in $Hostnames) {
         $clean = [string]$hostname.Trim()
         if ($clean.Length -eq 0) { continue }
         $existing = Find-ComputerObject -Document $Document -Computer $clean
         if (-not $existing) { $added++ }
         $null = Ensure-ComputerObject -Document $Document -Computer $clean
+
+        # Do not rebuild or alter rows already in the grid. Only append
+        # computers that are not already represented by a row.
+        $rowExists = $false
+        foreach ($row in $Grid.Rows) {
+            if ($row.IsNewRow) { continue }
+            $current = [string]$row.Cells[1].Value
+            if ($current.ToUpperInvariant() -eq $clean.ToUpperInvariant()) {
+                $rowExists = $true
+                break
+            }
+        }
+        if (-not $rowExists) {
+            $key = $clean.ToUpperInvariant()
+            if (-not $newRowKeys.ContainsKey($key)) {
+                $newRowKeys[$key] = $true
+                $newRows += $clean
+            }
+        }
     }
     if ($added -gt 0) {
         Save-ScannerData -Document $Document -Path $State.DataFile
-        $State.Document = $Document
-        Refresh-RemoteScannerSummary -Grid $Grid -Document $Document
     }
-    Select-RemoteScannerComputers -Grid $Grid -Computers $Hostnames
+    $State.Document = $Document
+    foreach ($clean in $newRows) {
+        $objectNode = Find-ComputerObject -Document $Document -Computer $clean
+        $summary = if ($objectNode) {
+            Get-ObjectSummary -ObjectNode $objectNode
+        } else {
+            @{}
+        }
+        $null = Add-RemoteScannerSummaryRow -Grid $Grid `
+            -Computer $clean -Summary $summary -Select
+    }
     return $added
 }
 

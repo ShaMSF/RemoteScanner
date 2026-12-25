@@ -21,6 +21,14 @@ $fileMenu = $menuStrip.Items | Where-Object { $_.Text -eq 'File' } | Select-Obje
 $labels = @($fileMenu.DropDownItems | ForEach-Object { $_.Text })
 Write-Host "File menu items: $($labels -join ' | ')"
 
+# Existing rows must keep their current selection values when new machines
+# are appended. Set one selected and one unselected row as test fixtures.
+foreach ($row in $summaryGrid.Rows) {
+    if ($row.IsNewRow) { continue }
+    $computer = [string]$row.Cells[1].Value
+    if ($computer -eq 'POI-PC') { $row.Cells[0].Value = $true }
+    if ($computer -eq 'POI-LT') { $row.Cells[0].Value = $false }
+}
 $names = @(Read-RemoteScannerHostnames -Text "TEST-PC01, TEST-PC02`n# comment`nTEST-PC03")
 Write-Host "Parsed hostnames: $($names -join ', ')"
 $state = @{ DataFile = $dataFile }
@@ -32,7 +40,7 @@ $selectionStates = @()
 foreach ($row in $summaryGrid.Rows) {
     if ($row.IsNewRow) { continue }
     $computer = [string]$row.Cells[1].Value
-    if ($computer -match '^TEST-PC') {
+    if ($computer -match '^(POI-PC|POI-LT|TEST-PC)') {
         $selectionStates += "$computer=$($row.Cells[0].Value)"
     }
 }
