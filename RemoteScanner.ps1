@@ -195,10 +195,25 @@ function Invoke-ScanChecks {
     foreach ($type in $types) {
         if ($script:ScannerState.StopRequested) { break }
         $rawEvents = @(Invoke-RemoteScannerCheck -Computer $Computer -Type $type -Parameters $Parameters)
+        $validEvents = @()
+        $checkFailed = $false
         foreach ($item in $rawEvents) {
             if ($item -is [hashtable] -and $item.ContainsKey('Result')) {
-                $events += $item
+                $validEvents += $item
+                if ([string]$item.Result -eq 'failure') { $checkFailed = $true }
             }
+        }
+        $events += $validEvents
+
+        # All Basic Scan is a pipeline: ping must succeed, then WMI
+        # authentication must succeed, before the remaining checks run.
+        if ($type.ToLowerInvariant() -in @('ping', 'wmi')) {
+            if ($validEvents.Count -eq 0) {
+                $events += New-BasicCheckEvent -Result 'failure' -Verification $type.ToLowerInvariant() `
+                    -Name $type -Comment 'Check returned no result'
+                break
+            }
+            if ($checkFailed) { break }
         }
     }
     return $events
