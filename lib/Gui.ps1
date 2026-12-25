@@ -646,13 +646,6 @@ function Show-RemoteScannerGui {
             $state.StopRequested = $true
             $statusLabel.Text = 'Stop requested'
         }
-        Add-RemoteScannerMenuCommand -Menu $scanMenu -Text 'All Basic Checks' -Command {
-            $state.SelectedCheck = 'all'
-            $state.SelectedLabel = 'All Basic Checks'
-            $state['SelectedParameters'] = @{}
-            $scanNodeLabel.Text = 'All Basic Checks'
-            $statusLabel.Text = 'Selected: All Basic Checks'
-        }
         [void]$scanMenu.DropDownItems.Add('-')
         $sources = @()
         if ($state.ConfigDocument) { $sources += $state.ConfigDocument }

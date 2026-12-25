@@ -27,6 +27,14 @@ $scanTexts = @($scanMenu.DropDownItems | ForEach-Object { $_.Text })
 Write-Host "File Open Config present: $($fileTexts -contains 'Open Config File...')"
 Write-Host "Preferences items: $($preferenceTexts -join ' | ')"
 Write-Host "Scan top-level items: $($scanTexts -join ' | ')"
+$topLevelAllBasic = @($scanMenu.DropDownItems | Where-Object { $_.Text -eq 'All Basic Checks' }).Count
+$basicGroup = $scanMenu.DropDownItems | Where-Object { $_.Text -eq 'Basic Remote Checks' } | Select-Object -First 1
+$insideAllBasic = 0
+if ($basicGroup) {
+    $insideAllBasic = @($basicGroup.DropDownItems | Where-Object { $_.Text -eq 'All Basic Checks' }).Count
+}
+Write-Host "Top-level All Basic Checks entries: $topLevelAllBasic"
+Write-Host "All Basic Checks entries inside Basic Remote Checks: $insideAllBasic"
 $customChecksMenu = $preferencesMenu.DropDownItems | Where-Object { $_.Text -eq 'Edit Custom Checks' } | Select-Object -First 1
 if ($customChecksMenu) { $customChecksMenu.PerformClick() }
 $editorForm = [System.Windows.Forms.Application]::OpenForms |
