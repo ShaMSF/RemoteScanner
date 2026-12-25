@@ -10,23 +10,5 @@
       <check name="Computer and OS Information" type="computerinfo" description="Read computer name, OS caption, and build" />
       <check name="Disk Report" type="disks" description="Report fixed-disk free space and size" />
     </group>
-  <group name="File Checks" description="Remote file and folder existence checks">
-    <check name="File Exists - hosts" type="fileexists" path="C:\Windows\System32\drivers\etc\hosts" description="Check whether a file exists on the remote machine" />
-    <check name="Folder Exists - Windows" type="folderexists" path="C:\Windows" description="Check whether a folder exists on the remote machine" />
-  </group>
-  <group name="Registry Checks" description="Read and compare remote registry values">
-    <check name="Windows Product Name" type="registrykeyvalue" key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" value="ProductName" keytype="REG_SZ" description="Report the Windows product name from the registry" />
-  </group>
-  <group name="Process Checks" description="Check whether a process is running">
-    <check name="Notepad Running" type="processrunning" process="notepad.exe" description="Check whether Notepad is running; edit the process name as needed" />
-  </group>
-  <group name="Service Checks" description="Report remote service state and start mode">
-    <check name="Windows Management Instrumentation State" type="servicestate" service="winmgmt" description="Report the Windows Management Instrumentation service state" />
-    <check name="Windows Management Instrumentation Start Mode" type="servicestartmode" service="winmgmt" description="Report the Windows Management Instrumentation service start mode" />
-  </group>
-  <group name="PsExec Checks" description="Run commands remotely with Sysinternals PsExec">
-    <check name="Remote Hostname" type="psexec" command="hostname" description="Run hostname remotely using PsExec" />
-    <check name="Remote Whoami" type="psexec" command="whoami" description="Run whoami remotely using PsExec" />
-  </group>
   </groups>
 </scanner>

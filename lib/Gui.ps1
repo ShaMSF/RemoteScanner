@@ -20,6 +20,37 @@ function Add-RemoteScannerMenuCommand {
     [void]$Menu.DropDownItems.Add($item)
 }
 
+function Get-RemoteScannerCustomConfigPath {
+    param([string]$ConfigFile)
+    $folder = Split-Path -Parent $ConfigFile
+    if ([string]::IsNullOrWhiteSpace($folder)) {
+        $folder = Join-Path (Get-Location).Path 'config'
+    }
+    return Join-Path $folder 'custom_checks.xml'
+}
+
+function Import-RemoteScannerConfig {
+    param([string]$Path)
+    $document = New-Object System.Xml.XmlDocument
+    $document.Load($Path)
+    if ($document.DocumentElement.Name -ne 'scanner') {
+        throw "Not a RemoteScanner config file (expected <scanner> root): $Path"
+    }
+    if (-not $document.DocumentElement.SelectSingleNode('groups')) {
+        [void]$document.DocumentElement.AppendChild($document.CreateElement('groups'))
+    }
+    return $document
+}
+
+function Get-RemoteScannerConfigStamp {
+    param([string]$Path)
+    $item = Get-Item -LiteralPath $Path -ErrorAction SilentlyContinue
+    if (-not $item) { return $null }
+    return "$($item.LastWriteTimeUtc.Ticks):$($item.Length)"
+}
+
+. (Join-Path $PSScriptRoot 'CustomChecksEditor.ps1')
+
 function Clear-RemoteScannerGridSelection {
     param([System.Windows.Forms.DataGridView]$Grid)
     $Grid.ClearSelection()
@@ -424,6 +455,11 @@ function Show-RemoteScannerGui {
     $state.StopRequested = $false
     $state.DataFile = $DataFile
     $state.ConfigFile = $ConfigFile
+    $state.CustomConfigFile = Get-RemoteScannerCustomConfigPath -ConfigFile $ConfigFile
+    $state.ConfigDocument = $null
+    $state.CustomConfigDocument = $null
+    $state.ConfigStamps = @{}
+    $state.ConfigErrors = @{}
     $state.Document = Load-ScannerData -Path $DataFile
     $state.NoRun = [bool]$NoRun
 
@@ -546,9 +582,30 @@ function Show-RemoteScannerGui {
             $statusLabel.Text = 'Stop requested'
         }
         [void]$scanMenu.DropDownItems.Add('-')
-        if (-not (Test-Path -LiteralPath $state.ConfigFile)) { return }
+        $sources = @()
+        if ($state.ConfigDocument) { $sources += $state.ConfigDocument }
+        if ($state.CustomConfigDocument) { $sources += $state.CustomConfigDocument }
+        if ($sources.Count -eq 0) {
+            foreach ($kind in @('ConfigFile', 'CustomConfigFile')) {
+                $path = [string]$state[$kind]
+                if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) { continue }
+                try {
+                    $document = Import-RemoteScannerConfig -Path $path
+                    if ($kind -eq 'ConfigFile') { $state.ConfigDocument = $document } else { $state.CustomConfigDocument = $document }
+                    $sources += $document
+                } catch { }
+            }
+        }
         $config = New-Object System.Xml.XmlDocument
-        $config.Load($state.ConfigFile)
+        $root = $config.CreateElement('scanner')
+        [void]$config.AppendChild($root)
+        $groups = $config.CreateElement('groups')
+        [void]$root.AppendChild($groups)
+        foreach ($source in $sources) {
+            foreach ($group in $source.SelectNodes('//group')) {
+                [void]$groups.AppendChild($config.ImportNode($group, $true))
+            }
+        }
         foreach ($group in $config.SelectNodes('//group')) {
             $groupItem = New-RemoteScannerMenuItem -Text $group.GetAttribute('name')
             foreach ($check in $group.SelectNodes('check')) {
@@ -578,6 +635,48 @@ function Show-RemoteScannerGui {
             [void]$scanMenu.DropDownItems.Add($groupItem)
         }
     }.GetNewClosure()
+
+    $reloadGuiConfigs = {
+        $changed = $false
+        $errors = @()
+        foreach ($kind in @('ConfigFile', 'CustomConfigFile')) {
+            $path = [string]$state[$kind]
+            if ([string]::IsNullOrWhiteSpace($path) -or -not (Test-Path -LiteralPath $path)) { continue }
+            $stamp = Get-RemoteScannerConfigStamp -Path $path
+            if (-not $stamp) { continue }
+            if ($state.ConfigStamps[$kind] -eq $stamp -or $state.ConfigErrors[$kind] -eq $stamp) { continue }
+            try {
+                $document = Import-RemoteScannerConfig -Path $path
+                if ($kind -eq 'ConfigFile') { $state.ConfigDocument = $document } else { $state.CustomConfigDocument = $document }
+                $state.ConfigStamps[$kind] = $stamp
+                $state.ConfigErrors[$kind] = $null
+                $changed = $true
+            } catch {
+                if ($state.ConfigErrors[$kind] -ne $stamp) {
+                    $errors += "$path`n$($_.Exception.Message)"
+                    $state.ConfigErrors[$kind] = $stamp
+                }
+            }
+        }
+        if ($errors.Count -gt 0) {
+            $message = $errors -join "`n`n"
+            if ($state.NoRun) {
+                Write-Host $message
+            } else {
+                [void][System.Windows.Forms.MessageBox]::Show(
+                    $form, $message, 'Config XML Error',
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Error)
+            }
+        }
+        if ($changed) {
+            & $rebuildGuiScanMenu
+            $scanNodeLabel.Text = "Configs: $($state.ConfigFile); $($state.CustomConfigFile)"
+            & $updateGuiStatus
+        }
+    }.GetNewClosure()
+    $scanMenu.add_Click({ & $reloadGuiConfigs }.GetNewClosure())
+    $preferencesMenu.add_Click({ & $reloadGuiConfigs }.GetNewClosure())
 
     # Start/Stop scan handlers.
     $startButton.add_Click({
@@ -678,15 +777,6 @@ function Show-RemoteScannerGui {
                     [System.Windows.Forms.MessageBoxIcon]::Error
                 )
             }
-        }
-    }.GetNewClosure()
-    Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Open Config File...' -Command {
-        $dialog = New-Object System.Windows.Forms.OpenFileDialog
-        $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
-        if ($dialog.ShowDialog() -eq 'OK') {
-            $state.ConfigFile = $dialog.FileName
-            $scanNodeLabel.Text = "Config: $state.ConfigFile"
-            & $rebuildGuiScanMenu
         }
     }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $fileMenu -Text 'Save' -Command {
@@ -889,7 +979,7 @@ function Show-RemoteScannerGui {
 
     # Keep the File menu in the requested order, including separators.
     $desiredFileItems = @(
-        'New Data File...', 'Open Data File...', 'Open Config File...', 'Save', 'Save As...', '-',
+        'New Data File...', 'Open Data File...', 'Save', 'Save As...', '-',
         'Open Computer...', 'Open File...', 'Paste', '-',
         'Copy Selected Hostname', 'Copy All Hostname',
         'Copy Selected Rows', 'Copy All Rows', '-',
@@ -912,6 +1002,74 @@ function Show-RemoteScannerGui {
         if ($item) { [void]$fileMenu.DropDownItems.Add($item) }
     }
 
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Open Config File...' -Command {
+        if ($state.NoRun) {
+            & $reloadGuiConfigs
+            & $rebuildGuiScanMenu
+            return
+        }
+        $dialog = New-Object System.Windows.Forms.OpenFileDialog
+        $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
+        if ($dialog.ShowDialog() -eq 'OK') {
+            try {
+                $document = Import-RemoteScannerConfig -Path $dialog.FileName
+                $state.ConfigFile = $dialog.FileName
+                $state.ConfigDocument = $document
+                $state.ConfigStamps['ConfigFile'] = Get-RemoteScannerConfigStamp -Path $dialog.FileName
+                $state.ConfigErrors['ConfigFile'] = $null
+                $state.CustomConfigFile = Get-RemoteScannerCustomConfigPath -ConfigFile $dialog.FileName
+                $state.CustomConfigDocument = $null
+                $state.ConfigStamps['CustomConfigFile'] = $null
+                $state.ConfigErrors['CustomConfigFile'] = $null
+                & $reloadGuiConfigs
+                & $rebuildGuiScanMenu
+                $scanNodeLabel.Text = "Config: $state.ConfigFile"
+            } catch {
+                [void][System.Windows.Forms.MessageBox]::Show(
+                    $form, "Could not load config: $($_.Exception.Message)", 'Config XML Error',
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Error)
+            }
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Custom Config...' -Command {
+        if ($state.NoRun) {
+            & $reloadGuiConfigs
+            & $rebuildGuiScanMenu
+            return
+        }
+        $dialog = New-Object System.Windows.Forms.OpenFileDialog
+        $dialog.Filter = 'XML Files (*.xml)|*.xml|All Files (*.*)|*.*'
+        if ($dialog.ShowDialog() -eq 'OK') {
+            try {
+                $document = Import-RemoteScannerConfig -Path $dialog.FileName
+                $state.CustomConfigFile = $dialog.FileName
+                $state.CustomConfigDocument = $document
+                $state.ConfigStamps['CustomConfigFile'] = Get-RemoteScannerConfigStamp -Path $dialog.FileName
+                $state.ConfigErrors['CustomConfigFile'] = $null
+                & $reloadGuiConfigs
+                & $rebuildGuiScanMenu
+                $scanNodeLabel.Text = "Custom config: $state.CustomConfigFile"
+            } catch {
+                [void][System.Windows.Forms.MessageBox]::Show(
+                    $form, "Could not load custom config: $($_.Exception.Message)", 'Config XML Error',
+                    [System.Windows.Forms.MessageBoxButtons]::OK,
+                    [System.Windows.Forms.MessageBoxIcon]::Error)
+            }
+        }
+    }.GetNewClosure()
+    Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Custom Checks...' -Command {
+        $editorResult = Show-RemoteScannerCustomChecksEditor `
+            -Path $state.CustomConfigFile -State $state -NoRun:$state.NoRun
+        $editorForms = @($editorResult | Where-Object { $_ -is [System.Windows.Forms.Form] })
+        if ($state.NoRun -and $editorForms.Count -gt 0) {
+            $editorForms[0].Show()
+        }
+        if (-not $state.NoRun -and $editorResult -eq 'OK') {
+            & $reloadGuiConfigs
+            & $rebuildGuiScanMenu
+        }
+    }.GetNewClosure()
     Add-RemoteScannerMenuCommand -Menu $preferencesMenu -Text 'Concurrency...' -Command {
         $document = Load-ScannerData -Path $state.DataFile
         $node = $document.DocumentElement.SelectSingleNode('data/concurrency')
@@ -934,6 +1092,7 @@ function Show-RemoteScannerGui {
         )
     }.GetNewClosure()
 
+    & $reloadGuiConfigs
     & $rebuildGuiScanMenu
     Refresh-RemoteScannerSummary -Grid $summaryGrid -Document $state.Document
     & $updateGuiStatus
