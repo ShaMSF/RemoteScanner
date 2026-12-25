@@ -41,8 +41,9 @@ try {
     Write-Host "Copy all result: $copied; clipboard length: $($clip.Length)"
 } catch { Write-Host "Copy all error: $($_.Exception.Message)" }
 
-$removed = Remove-RemoteScannerUnselected -Grid $summaryGrid -DataFile $dataFile -State $state
-Write-Host "Removed unselected: $removed; rows left: $($summaryGrid.Rows.Count)"
+$deleteUnselected = $fileMenu.DropDownItems | Where-Object { $_.Text -eq 'Delete Unselected' } | Select-Object -First 1
+$deleteUnselected.PerformClick()
+Write-Host "Rows after Delete Unselected menu: $($summaryGrid.Rows.Count)"
 $checkDocument = Load-ScannerData -Path $dataFile
 $remaining = @($checkDocument.SelectNodes('/scanner/scan/object') |
     ForEach-Object { $_.GetAttribute('name') })

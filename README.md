@@ -30,7 +30,8 @@ Additional **File** menu commands for managing the computer table:
 
 - **Open File...** — reads a text file containing hostnames separated by spaces, commas, semicolons, or line breaks and adds them to the table and data file.
 - **Paste** — reads hostname text from the clipboard and adds those machines to the table.
-- **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, and removes them from the XML data file.
+- **Delete All** — clears both the summary table and the XML data file, so **Open Computer** starts from an empty list.
+- **Delete Unselected** — removes rows whose **Selection** checkbox is clear, including machines that passed earlier checks, and removes their objects from the XML data file so they do not reappear later.
 - **Copy** — copies the selected computer names to the clipboard, one per line.
 - **Copy All** — copies all summary rows as tab-separated text, including the machine name and row details.
 
