@@ -1,25 +1,26 @@
 # domainrole
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.
 
 ## What it does
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.
 
 ## Example
 
 ```xml
-<domainrole name="Example" />
+<check name="Example domainrole" type="domainrole" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=standalone workstation mapping; failure=invalid host; pass=True; see tests/DomainRoleCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 298
+- PowerShell dispatcher: checks\BasicChecks.ps1

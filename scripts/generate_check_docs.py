@@ -148,6 +148,7 @@ DESCRIPTIONS = {
     "connecttowmi": "Tests CIM/WMI connectivity to the target and reports integrated authentication on success.",
     "pingcomputer": "Pings the target and reports On-line on success or Unreachable/Request Timed Out on failure.",
     "lastbootuptime": "Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.",
+    "domainrole": "Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.",
 }
 
 EXAMPLES = {

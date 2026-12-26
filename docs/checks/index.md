@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**74 PowerShell/orchestration nodes; 69 deferred legacy nodes.**
+**75 PowerShell/orchestration nodes; 68 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -22,6 +22,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `deletefolder` | PowerShell implemented | [`deletefolder.md`](deletefolder.md) |
 | `deleteoldfiles` | PowerShell implemented | [`deleteoldfiles.md`](deleteoldfiles.md) |
 | `disks` | PowerShell implemented | [`disks.md`](disks.md) |
+| `domainrole` | PowerShell implemented | [`domainrole.md`](domainrole.md) |
 | `drivesize` | PowerShell implemented | [`drivesize.md`](drivesize.md) |
 | `environmentvariableexists` | PowerShell implemented | [`environmentvariableexists.md`](environmentvariableexists.md) |
 | `environmentvariablevalue` | PowerShell implemented | [`environmentvariablevalue.md`](environmentvariablevalue.md) |
@@ -105,7 +106,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `databaseconnection` | Deferred legacy VBS node | [`databaseconnection.md`](databaseconnection.md) |
 | `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `dhcpsettings` | Deferred legacy VBS node | [`dhcpsettings.md`](dhcpsettings.md) |
-| `domainrole` | Deferred legacy VBS node | [`domainrole.md`](domainrole.md) |
 | `executenodes` | Deferred legacy VBS node | [`executenodes.md`](executenodes.md) |
 | `failedsystemapplications` | Deferred legacy VBS node | [`failedsystemapplications.md`](failedsystemapplications.md) |
 | `getdnsserversearchorder` | Deferred legacy VBS node | [`getdnsserversearchorder.md`](getdnsserversearchorder.md) |

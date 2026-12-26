@@ -361,15 +361,15 @@
     {
       "type": "domainrole",
       "file": "domainrole.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
-      "example": "<domainrole name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.",
+      "example": "<check name=\"Example domainrole\" type=\"domainrole\" />",
       "legacy_lines": [
         298
       ],
-      "audit": "pending"
+      "audit": "success=standalone workstation mapping; failure=invalid host; pass=True; see tests/DomainRoleCheckTest.ps1"
     },
     {
       "type": "drivesize",

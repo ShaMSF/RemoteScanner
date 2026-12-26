@@ -378,6 +378,33 @@ function Invoke-BasicGetComputerNameCheck {
         -Name '' -Comment 'Unable to retrieve'
 }
 
+function Invoke-BasicDomainRoleCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        return @{ DomainRole = [string]$cs.DomainRole }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' -Processor $processor
+    $roleCode = if ($result) { ([string]$result.DomainRole).Trim() } else { '' }
+    $roles = @{
+        '0' = 'Standalone Workstation'
+        '1' = 'Member Workstation'
+        '2' = 'Standalone Server'
+        '3' = 'Member Server'
+        '4' = 'Backup Domain Controller'
+        '5' = 'Primary Domain Controller'
+    }
+    if ($roles.ContainsKey($roleCode)) {
+        $role = $roles[$roleCode]
+        return New-BasicCheckEvent -Result 'success' -Verification 'domainrole' `
+            -Name $roleCode -Comment $role -Variables @{ field2 = $role }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'domainrole' `
+        -Name '' -Comment 'Unable to retrieve'
+}
+
 function Invoke-BasicDiskCheck {
     param([string]$Computer)
     $processor = {
@@ -550,6 +577,7 @@ function Invoke-RemoteScannerCheck {
         'lastbootuptime' { return Invoke-BasicUptimeCheck -Computer $Computer }
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
+        'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
         'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }
         'fileexists'   { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
         'folderexists' { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
