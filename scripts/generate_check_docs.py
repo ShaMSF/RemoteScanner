@@ -142,6 +142,7 @@ DESCRIPTIONS = {
     "deleteoldfiles": "Deletes files in a folder whose last-modified age exceeds maxage days and returns one event per file; recent files are left untouched.",
     "fileshowstringaftermatch": "Finds a case-insensitive text match in a file and returns the text after it, preserving the legacy 10S01 success filter and no-match behavior.",
     "logicalfilesecurity": "Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.",
+    "logicalsharesecurity": "Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.",
 }
 
 EXAMPLES = {
@@ -193,6 +194,7 @@ EXAMPLES = {
     "deleteoldfiles": 'path="C:\\Temp\\folder" maxage="30"',
     "fileshowstringaftermatch": 'filename="C:\\Temp\\example.log" searchstring="needle"',
     "logicalfilesecurity": 'filename="C:\\Temp\\example.txt" domain="CONTOSO" username="ExampleUser" mask="2032127"',
+    "logicalsharesecurity": 'sharename="C$" domain="CONTOSO" username="ExampleUser" mask="2032127"',
 }
 
 

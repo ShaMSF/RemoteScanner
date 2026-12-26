@@ -1036,6 +1036,17 @@ function Invoke-RemoteScannerCheck {
             return Invoke-BasicLogicalFileSecurityCheck -Computer $Computer -FileName $fileName `
                 -Domain $domain -UserName $userName -Mask $mask -SourceBase $sourceBase
         }
+        'logicalsharesecurity' {
+            $shareName = $Parameters['sharename']
+            if (-not $shareName -and $Parameters.ContainsKey('name')) { $shareName = $Parameters['name'] }
+            if (-not $shareName -and $Parameters.ContainsKey('share')) { $shareName = $Parameters['share'] }
+            $domain = $Parameters['domain']
+            $userName = $Parameters['username']
+            if (-not $userName -and $Parameters.ContainsKey('user')) { $userName = $Parameters['user'] }
+            $mask = $Parameters['mask']
+            return Invoke-BasicLogicalShareSecurityCheck -Computer $Computer -ShareName $shareName `
+                -Domain $domain -UserName $userName -Mask $mask
+        }
         'logicaldeviceerror' {
             return Invoke-BasicLogicalDeviceErrorCheck -Computer $Computer
         }

@@ -777,15 +777,15 @@
     {
       "type": "logicalsharesecurity",
       "file": "logicalsharesecurity.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
-      "example": "<logicalsharesecurity name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.",
+      "example": "<check name=\"Example logicalsharesecurity\" type=\"logicalsharesecurity\" sharename=\"C$\" domain=\"CONTOSO\" username=\"ExampleUser\" mask=\"2032127\" />",
       "legacy_lines": [
         288
       ],
-      "audit": "pending"
+      "audit": "success=matching share ACE and mask; failure=missing ACE; pass=True; see tests/LogicalShareSecurityCheckTest.ps1"
     },
     {
       "type": "lookupgroupmembership",

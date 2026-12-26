@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**68 PowerShell/orchestration nodes; 75 deferred legacy nodes.**
+**69 PowerShell/orchestration nodes; 74 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -42,6 +42,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `loggedonuser` | PowerShell implemented | [`loggedonuser.md`](loggedonuser.md) |
 | `logicaldeviceerror` | PowerShell implemented | [`logicaldeviceerror.md`](logicaldeviceerror.md) |
 | `logicalfilesecurity` | PowerShell implemented | [`logicalfilesecurity.md`](logicalfilesecurity.md) |
+| `logicalsharesecurity` | PowerShell implemented | [`logicalsharesecurity.md`](logicalsharesecurity.md) |
 | `multistep` | PowerShell orchestration implemented | [`multistep.md`](multistep.md) |
 | `oldfiles` | PowerShell implemented | [`oldfiles.md`](oldfiles.md) |
 | `ping` | PowerShell implemented | [`ping.md`](ping.md) |
@@ -111,7 +112,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |
 | `issms2003clientinstalled` | Deferred legacy VBS node | [`issms2003clientinstalled.md`](issms2003clientinstalled.md) |
 | `lastbootuptime` | Deferred legacy VBS node | [`lastbootuptime.md`](lastbootuptime.md) |
-| `logicalsharesecurity` | Deferred legacy VBS node | [`logicalsharesecurity.md`](logicalsharesecurity.md) |
 | `lookupgroupmembership` | Deferred legacy VBS node | [`lookupgroupmembership.md`](lookupgroupmembership.md) |
 | `macaddress` | Deferred legacy VBS node | [`macaddress.md`](macaddress.md) |
 | `makeandmodel` | Deferred legacy VBS node | [`makeandmodel.md`](makeandmodel.md) |

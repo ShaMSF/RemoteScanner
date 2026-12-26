@@ -1,25 +1,26 @@
 # logicalsharesecurity
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.
 
 ## What it does
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.
 
 ## Example
 
 ```xml
-<logicalsharesecurity name="Example" />
+<check name="Example logicalsharesecurity" type="logicalsharesecurity" sharename="C$" domain="CONTOSO" username="ExampleUser" mask="2032127" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=matching share ACE and mask; failure=missing ACE; pass=True; see tests/LogicalShareSecurityCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 288
+- PowerShell dispatcher: checks\BasicChecks.ps1
