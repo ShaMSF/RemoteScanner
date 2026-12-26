@@ -158,6 +158,7 @@ DESCRIPTIONS = {
     "win32_ntlogevent": "PowerShell Get-WinEvent adaptation: returns success events for System entries matching an event code and days-ago window, with ISO timestamps; no matches emit no event.",
     "failedsystemapplications": "Enumerates SMS system execution-history registry keys and reports each Failure state plus the failed-program count; an optional registry path supports fixtures.",
     "desktopiconexists": "Checks for a filename on the logged-on user's desktop, using the legacy Documents and Settings path or an optional modern desktop-path override.",
+    "timezonecorrect": "Maps the second computer-name character to an Australian timezone and compares the current offset with the legacy expected value; overrides support testing.",
 }
 
 EXAMPLES = {
@@ -219,6 +220,7 @@ EXAMPLES = {
     "win32_ntlogevent": 'eventcode="7036" daysago="1"',
     "failedsystemapplications": 'registrypath="HKCU:\\RemoteScannerTests\\FailedSystemApplications"',
     "desktopiconexists": 'filename="icon.txt" desktoppath="C:/Temp/Desktop"',
+    "timezonecorrect": 'computername="A2-PC" timezoneoffset="600"',
 }
 
 

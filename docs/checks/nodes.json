@@ -1742,15 +1742,15 @@
     {
       "type": "timezonecorrect",
       "file": "timezonecorrect.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<timezonecorrect name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Maps the second computer-name character to an Australian timezone and compares the current offset with the legacy expected value; overrides support testing.",
+      "example": "<check name=\"Example timezonecorrect\" type=\"timezonecorrect\" computername=\"A2-PC\" timezoneoffset=\"600\" />",
       "legacy_lines": [
         275
       ],
-      "audit": "pending"
+      "audit": "success=NSW/600 mapping; failure=VIC/480 mismatch; pass=True; see tests/TimeZoneCorrectCheckTest.ps1"
     },
     {
       "type": "uptime",

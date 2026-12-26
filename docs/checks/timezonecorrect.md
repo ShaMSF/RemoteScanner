@@ -1,25 +1,26 @@
 # timezonecorrect
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Maps the second computer-name character to an Australian timezone and compares the current offset with the legacy expected value; overrides support testing.
 
 ## What it does
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Maps the second computer-name character to an Australian timezone and compares the current offset with the legacy expected value; overrides support testing.
 
 ## Example
 
 ```xml
-<timezonecorrect name="Example" />
+<check name="Example timezonecorrect" type="timezonecorrect" computername="A2-PC" timezoneoffset="600" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=NSW/600 mapping; failure=VIC/480 mismatch; pass=True; see tests/TimeZoneCorrectCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 275
+- PowerShell dispatcher: checks\BasicChecks.ps1

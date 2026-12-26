@@ -122,6 +122,45 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function Invoke-BasicTimeZoneCorrectCheck {
+    param([string]$Computer, [string]$ComputerName, [string]$TimeZoneOffset)
+    $verification = 'timezonecorrect'
+    if ([string]::IsNullOrWhiteSpace($ComputerName)) { $ComputerName = $Computer }
+    $offset = [string]$TimeZoneOffset
+    if ([string]::IsNullOrWhiteSpace($offset)) {
+        $processor = {
+            param($items)
+            $cs = $items | Select-Object -First 1
+            if (-not $cs) { return $null }
+            return @{ CurrentTimeZone = [string]$cs.CurrentTimeZone }
+        }
+        $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' -Processor $processor
+        $offset = if ($result) { [string]$result.CurrentTimeZone } else { '' }
+    }
+    $timeZone = 'Unknown'
+    $correct = $false
+    $map = @{
+        '2' = @{ Name = 'NSW'; Offset = '600' }
+        '3' = @{ Name = 'VIC'; Offset = '600' }
+        '4' = @{ Name = 'QLD'; Offset = '600' }
+        '5' = @{ Name = 'SA'; Offset = '570' }
+        '6' = @{ Name = 'WA'; Offset = '480' }
+        '7' = @{ Name = 'TAS'; Offset = '600' }
+    }
+    $postCodeCharacter = ''
+    if ($ComputerName.Length -ge 2) { $postCodeCharacter = $ComputerName.Substring(1, 1) }
+    if ($map.ContainsKey($postCodeCharacter)) {
+        $timeZone = [string]$map[$postCodeCharacter].Name
+        $correct = ($offset -eq [string]$map[$postCodeCharacter].Offset)
+    }
+    if ($correct) {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $timeZone `
+            -Comment "TimeZoneOffset: $offset"
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $timeZone `
+        -Comment "TimeZoneOffset: $offset"
+}
+
 function Invoke-BasicDesktopIconExistsCheck {
     param([string]$Computer, [string]$Filename, [string]$DesktopPath)
     $verification = 'desktopiconexists'

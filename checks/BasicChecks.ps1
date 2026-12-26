@@ -597,6 +597,12 @@ function Invoke-RemoteScannerCheck {
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
         'verifydnstocomputername' { return Invoke-BasicVerifyDnsToComputerNameCheck -Computer $Computer }
+        'timezonecorrect' {
+            $name = [string]$Parameters['computername']
+            if (-not $name) { $name = $Computer }
+            return Invoke-BasicTimeZoneCorrectCheck -Computer $Computer -ComputerName $name `
+                -TimeZoneOffset ([string]$Parameters['timezoneoffset'])
+        }
         'desktopiconexists' {
             return Invoke-BasicDesktopIconExistsCheck -Computer $Computer `
                 -Filename ([string]$Parameters['filename']) -DesktopPath ([string]$Parameters['desktoppath'])

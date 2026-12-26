@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**84 PowerShell/orchestration nodes; 59 deferred legacy nodes.**
+**85 PowerShell/orchestration nodes; 58 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -88,6 +88,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `shareexists` | PowerShell implemented | [`shareexists.md`](shareexists.md) |
 | `shutdown` | PowerShell implemented | [`shutdown.md`](shutdown.md) |
 | `sleep` | PowerShell implemented | [`sleep.md`](sleep.md) |
+| `timezonecorrect` | PowerShell implemented | [`timezonecorrect.md`](timezonecorrect.md) |
 | `uptime` | PowerShell implemented | [`uptime.md`](uptime.md) |
 | `verifydnstocomputername` | PowerShell implemented | [`verifydnstocomputername.md`](verifydnstocomputername.md) |
 | `win32_ntlogevent` | PowerShell implemented | [`win32_ntlogevent.md`](win32_ntlogevent.md) |
@@ -156,7 +157,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `smsresetpolicy` | Deferred with SMS/AD | [`smsresetpolicy.md`](smsresetpolicy.md) |
 | `smssetassignedsite` | Deferred with SMS/AD | [`smssetassignedsite.md`](smssetassignedsite.md) |
 | `smswmiquery` | Deferred with SMS/AD | [`smswmiquery.md`](smswmiquery.md) |
-| `timezonecorrect` | Deferred legacy VBS node | [`timezonecorrect.md`](timezonecorrect.md) |
 | `vpro` | Deferred legacy VBS node | [`vpro.md`](vpro.md) |
 
 ## Audit
