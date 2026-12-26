@@ -1,25 +1,26 @@
 # ipsubnet
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-SMS 2003 SP1 client
+Finds an IP-enabled adapter address and calculates its network address by bitwise-ANDing the IPv4 address with the adapter subnet mask.
 
 ## What it does
 
-SMS 2003 SP1 client
+Finds an IP-enabled adapter address and calculates its network address by bitwise-ANDing the IPv4 address with the adapter subnet mask.
 
 ## Example
 
 ```xml
-<ipsubnet />
+<check name="Example ipsubnet" type="ipsubnet" ipaddress="192.168.1.10" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=local subnet calculation; failure=unmatched address; pass=True; see tests/IpSubnetCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 294
+- PowerShell dispatcher: checks\BasicChecks.ps1

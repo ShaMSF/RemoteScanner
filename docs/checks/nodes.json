@@ -686,15 +686,15 @@
     {
       "type": "ipsubnet",
       "file": "ipsubnet.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "SMS 2003 SP1 client",
-      "example": "<ipsubnet />",
+      "status": "PowerShell implemented",
+      "description": "Finds an IP-enabled adapter address and calculates its network address by bitwise-ANDing the IPv4 address with the adapter subnet mask.",
+      "example": "<check name=\"Example ipsubnet\" type=\"ipsubnet\" ipaddress=\"192.168.1.10\" />",
       "legacy_lines": [
         294
       ],
-      "audit": "pending"
+      "audit": "success=local subnet calculation; failure=unmatched address; pass=True; see tests/IpSubnetCheckTest.ps1"
     },
     {
       "type": "issms2003clientassigned",

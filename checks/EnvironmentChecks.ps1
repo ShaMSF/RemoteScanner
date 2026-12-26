@@ -122,6 +122,63 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function ConvertTo-RemoteScannerNetworkAddress {
+    param([string]$Address, [string]$SubnetMask)
+    try {
+        $addressParts = @($Address.Split('.') | ForEach-Object { [int]$_ })
+        $maskParts = @($SubnetMask.Split('.') | ForEach-Object { [int]$_ })
+        if ($addressParts.Count -ne 4 -or $maskParts.Count -ne 4) { return $null }
+        $network = @()
+        for ($i = 0; $i -lt 4; $i++) {
+            if ($addressParts[$i] -lt 0 -or $addressParts[$i] -gt 255 -or
+                $maskParts[$i] -lt 0 -or $maskParts[$i] -gt 255) { return $null }
+            $value = [byte]($addressParts[$i] -band $maskParts[$i])
+            $network += [string]$value
+        }
+        return ($network -join '.')
+    } catch { return $null }
+}
+
+function Invoke-BasicIpSubnetCheck {
+    param([string]$Computer, [string]$Address)
+    $verification = 'ipsubnet'
+    if ([string]::IsNullOrWhiteSpace($Address)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Address `
+            -Comment 'Failed to retrieve subnet mask'
+    }
+    $wantedAddress = [string]$Address
+    $processor = {
+        param($items)
+        $match = $null
+        foreach ($item in @($items)) {
+            $ips = @($item.IPAddress)
+            $masks = @($item.IPSubnet)
+            for ($i = 0; $i -lt $ips.Count; $i++) {
+                if ($i -ge $masks.Count) { continue }
+                if ([string]$ips[$i] -ieq $wantedAddress) {
+                    $match = @{ Address = [string]$ips[$i]; SubnetMask = [string]$masks[$i] }
+                    break
+                }
+            }
+            if ($match) { break }
+        }
+        if (-not $match) { return $null }
+        return $match
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_NetworkAdapterConfiguration' `
+        -Filter 'IPEnabled=True' -Processor $processor
+    if ($result) {
+        $network = ConvertTo-RemoteScannerNetworkAddress -Address ([string]$result.Address) `
+            -SubnetMask ([string]$result.SubnetMask)
+        if ($network) {
+            return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Address `
+                -Comment $network -Variables @{ field1 = $network }
+        }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Address `
+        -Comment 'Failed to retrieve subnet mask'
+}
+
 function Invoke-BasicGetDnsServerSearchOrderCheck {
     param([string]$Computer, [string]$Query)
     $verification = 'getdnsserversearchorder'

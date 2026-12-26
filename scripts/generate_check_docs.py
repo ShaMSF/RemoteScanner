@@ -153,6 +153,7 @@ DESCRIPTIONS = {
     "verifydnstocomputername": "Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.",
     "dhcpsettings": "Returns adapter service name, DHCP enabled state, and DHCP server values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
     "getdnsserversearchorder": "Returns adapter service name and DNS server search-order values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
+    "ipsubnet": "Finds an IP-enabled adapter address and calculates its network address by bitwise-ANDing the IPv4 address with the adapter subnet mask.",
 }
 
 EXAMPLES = {
@@ -209,6 +210,7 @@ EXAMPLES = {
     "macaddress": 'query="where IPEnabled=true"',
     "dhcpsettings": 'query="where IPEnabled=true"',
     "getdnsserversearchorder": 'query="where IPEnabled=true"',
+    "ipsubnet": 'ipaddress="192.168.1.10"',
 }
 
 
