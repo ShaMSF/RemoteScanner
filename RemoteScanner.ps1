@@ -311,6 +311,12 @@ function Invoke-ScanChecks {
             }
         }
         $events += $validEvents
+        foreach ($item in $validEvents) {
+            if ($item.Variables -and $item.Variables.ContainsKey('stoprequested') -and
+                [string]$item.Variables.stoprequested -eq 'true') {
+                $script:ScannerState.StopRequested = $true
+            }
+        }
 
         if ($isMultiStep -and $validEvents.Count -eq 0) {
             $events += New-BasicCheckEvent -Result 'failure' -Verification $type.ToLowerInvariant() `

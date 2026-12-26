@@ -441,7 +441,12 @@ function Invoke-BasicFileExistsCheck {
 . (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
 . (Join-Path $PSScriptRoot 'EnvironmentChecks.ps1')
 . (Join-Path $PSScriptRoot 'FileOperationChecks.ps1')
+. (Join-Path $PSScriptRoot 'FileContentChecks.ps1')
+. (Join-Path $PSScriptRoot 'CommandChecks.ps1')
+. (Join-Path $PSScriptRoot 'XmlQueryChecks.ps1')
 . (Join-Path $PSScriptRoot 'RegistryKeyChecks.ps1')
+. (Join-Path $PSScriptRoot 'ReusableChecks.ps1')
+. (Join-Path $PSScriptRoot 'FlowChecks.ps1')
 
 function Invoke-BasicFileVersionCheck {
     param([string]$Computer, [string]$Path, [string]$ExpectedVersion)
@@ -729,6 +734,273 @@ function Invoke-RemoteScannerCheck {
             $expected = $Parameters['version']
             if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
             return Invoke-BasicFileVersionCheck -Computer $Computer -Path $path -ExpectedVersion $expected
+        }
+        'filecontainsstring' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $lastLines = 10
+            if ($Parameters['lastlines']) { $lastLines = [int]$Parameters['lastlines'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileContentCheck -Computer $Computer -Operation $Type -FileName $fileName `
+                -SearchString $searchString -LastLines $lastLines -SourceBase $sourceBase
+        }
+        'filecontainserrorstring' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $lastLines = 10
+            if ($Parameters['lastlines']) { $lastLines = [int]$Parameters['lastlines'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileContentCheck -Computer $Computer -Operation $Type -FileName $fileName `
+                -SearchString $searchString -LastLines $lastLines -SourceBase $sourceBase
+        }
+        'filereadline' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $lastLines = 10
+            if ($Parameters['lastlines']) { $lastLines = [int]$Parameters['lastlines'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileContentCheck -Computer $Computer -Operation $Type -FileName $fileName `
+                -SearchString $searchString -LastLines $lastLines -SourceBase $sourceBase
+        }
+        'filecontainsstringinlastlines' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $lastLines = 10
+            if ($Parameters['lastlines']) { $lastLines = [int]$Parameters['lastlines'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileContentCheck -Computer $Computer -Operation $Type -FileName $fileName `
+                -SearchString $searchString -LastLines $lastLines -SourceBase $sourceBase
+        }
+        'filecontainsstringinlastlineserror' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $lastLines = 10
+            if ($Parameters['lastlines']) { $lastLines = [int]$Parameters['lastlines'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileContentCheck -Computer $Computer -Operation $Type -FileName $fileName `
+                -SearchString $searchString -LastLines $lastLines -SourceBase $sourceBase
+        }
+        'run' {
+            $command = $Parameters['cmd']
+            if (-not $command -and $Parameters.ContainsKey('command')) { $command = $Parameters['command'] }
+            if (-not $command -and $Parameters.ContainsKey('name')) { $command = $Parameters['name'] }
+            $wait = $true
+            if ($Parameters.ContainsKey('wait')) {
+                $waitText = [string]$Parameters['wait']
+                $wait = -not ($waitText -ieq 'false' -or $waitText -eq '0')
+            }
+            return Invoke-BasicRunCheck -Computer $Computer -Command $command -Wait $wait
+        }
+        'readstdout' {
+            $command = $Parameters['name']
+            if (-not $command -and $Parameters.ContainsKey('cmd')) { $command = $Parameters['cmd'] }
+            if (-not $command -and $Parameters.ContainsKey('command')) { $command = $Parameters['command'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            $msgSuccess = $Parameters['msgsuccess']
+            if (-not $msgSuccess -and $Parameters.ContainsKey('successmessage')) { $msgSuccess = $Parameters['successmessage'] }
+            $msgFailure = $Parameters['msgfailure']
+            if (-not $msgFailure -and $Parameters.ContainsKey('failuremessage')) { $msgFailure = $Parameters['failuremessage'] }
+            return Invoke-BasicReadStdOutCheck -Computer $Computer -Command $command `
+                -SearchString $searchString -MsgSuccess $msgSuccess -MsgFailure $msgFailure
+        }
+        'xml_querynode' {
+            $query = $Parameters['query']
+            $trueAction = $Parameters['trueaction']
+            if (-not $trueAction -and $Parameters.ContainsKey('true')) { $trueAction = $Parameters['true'] }
+            $falseAction = $Parameters['falseaction']
+            if (-not $falseAction -and $Parameters.ContainsKey('false')) { $falseAction = $Parameters['false'] }
+            $xml = $Parameters['xml']
+            $path = $Parameters['path']
+            if (-not $path -and $Parameters.ContainsKey('xmlfile')) { $path = $Parameters['xmlfile'] }
+            if (-not $path -and $Parameters.ContainsKey('filename')) { $path = $Parameters['filename'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicXmlQueryCheck -Computer $Computer -Query $query `
+                -TrueAction $trueAction -FalseAction $falseAction -Xml $xml -Path $path -SourceBase $sourceBase
+        }
+        'filesize' {
+            $path = $Parameters['name']
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('filename')) { $path = $Parameters['filename'] }
+            if (-not $path -and $Parameters.ContainsKey('foldername')) { $path = $Parameters['foldername'] }
+            $expectedSize = $Parameters['size']
+            if (-not $expectedSize -and $Parameters.ContainsKey('expected')) { $expectedSize = $Parameters['expected'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileSizeCheck -Computer $Computer -Operation $Type -Path $path `
+                -ExpectedSize $expectedSize -SourceBase $sourceBase
+        }
+        'foldersize' {
+            $path = $Parameters['name']
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('filename')) { $path = $Parameters['filename'] }
+            if (-not $path -and $Parameters.ContainsKey('foldername')) { $path = $Parameters['foldername'] }
+            $expectedSize = $Parameters['size']
+            if (-not $expectedSize -and $Parameters.ContainsKey('expected')) { $expectedSize = $Parameters['expected'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileSizeCheck -Computer $Computer -Operation $Type -Path $path `
+                -ExpectedSize $expectedSize -SourceBase $sourceBase
+        }
+        'filedatecreated' {
+            $path = $Parameters['name']
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('filename')) { $path = $Parameters['filename'] }
+            $expected = $Parameters['datecreated']
+            if (-not $expected -and $Parameters.ContainsKey('datemodified')) { $expected = $Parameters['datemodified'] }
+            if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileDateCheck -Computer $Computer -Operation $Type -Path $path `
+                -Expected $expected -SourceBase $sourceBase
+        }
+        'filedatemodified' {
+            $path = $Parameters['name']
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('filename')) { $path = $Parameters['filename'] }
+            $expected = $Parameters['datecreated']
+            if (-not $expected -and $Parameters.ContainsKey('datemodified')) { $expected = $Parameters['datemodified'] }
+            if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileDateCheck -Computer $Computer -Operation $Type -Path $path `
+                -Expected $expected -SourceBase $sourceBase
+        }
+        'environmentvariablevalue' {
+            $name = $Parameters['name']
+            if (-not $name -and $Parameters.ContainsKey('envname')) { $name = $Parameters['envname'] }
+            if (-not $name -and $Parameters.ContainsKey('envvar')) { $name = $Parameters['envvar'] }
+            $envValue = $Parameters['envvalue']
+            if (-not $envValue -and $Parameters.ContainsKey('value')) { $envValue = $Parameters['value'] }
+            if (-not $envValue -and $Parameters.ContainsKey('expected')) { $envValue = $Parameters['expected'] }
+            $subString = $Parameters['substring']
+            if (-not $subString -and $Parameters.ContainsKey('contains')) { $subString = $Parameters['contains'] }
+            if (-not $subString -and $Parameters.ContainsKey('searchstring')) { $subString = $Parameters['searchstring'] }
+            return Invoke-BasicEnvironmentValueCheck -Computer $Computer -Operation $Type -Name $name `
+                -EnvValue $envValue -SubString $subString
+        }
+        'environmentvariablevaluecontains' {
+            $name = $Parameters['name']
+            if (-not $name -and $Parameters.ContainsKey('envname')) { $name = $Parameters['envname'] }
+            if (-not $name -and $Parameters.ContainsKey('envvar')) { $name = $Parameters['envvar'] }
+            $envValue = $Parameters['envvalue']
+            if (-not $envValue -and $Parameters.ContainsKey('value')) { $envValue = $Parameters['value'] }
+            if (-not $envValue -and $Parameters.ContainsKey('expected')) { $envValue = $Parameters['expected'] }
+            $subString = $Parameters['substring']
+            if (-not $subString -and $Parameters.ContainsKey('contains')) { $subString = $Parameters['contains'] }
+            if (-not $subString -and $Parameters.ContainsKey('searchstring')) { $subString = $Parameters['searchstring'] }
+            return Invoke-BasicEnvironmentValueCheck -Computer $Computer -Operation $Type -Name $name `
+                -EnvValue $envValue -SubString $subString
+        }
+        'registrykeyvalueerror' {
+            $keyPath = $Parameters['name']
+            if (-not $keyPath -and $Parameters.ContainsKey('keypath')) { $keyPath = $Parameters['keypath'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('registrykey')) { $keyPath = $Parameters['registrykey'] }
+            $valueName = $Parameters['valuename']
+            if (-not $valueName -and $Parameters.ContainsKey('value')) { $valueName = $Parameters['value'] }
+            $keyType = $Parameters['keytype']
+            $expected = $Parameters['keyvalue']
+            if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
+            $errorIf = $Parameters['errorifkeydoesnotexist']
+            return Invoke-BasicRegistryReusableCheck -Computer $Computer -Operation $Type -KeyPath $keyPath `
+                -ValueName $valueName -KeyType $keyType -Expected $expected -ErrorIfKeyDoesNotExist $errorIf
+        }
+        'registrykeymulticontains' {
+            $keyPath = $Parameters['name']
+            if (-not $keyPath -and $Parameters.ContainsKey('keypath')) { $keyPath = $Parameters['keypath'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('registrykey')) { $keyPath = $Parameters['registrykey'] }
+            $valueName = $Parameters['valuename']
+            if (-not $valueName -and $Parameters.ContainsKey('value')) { $valueName = $Parameters['value'] }
+            $keyValue = $Parameters['keyvalue']
+            if (-not $keyValue -and $Parameters.ContainsKey('expected')) { $keyValue = $Parameters['expected'] }
+            return Invoke-BasicRegistryReusableCheck -Computer $Computer -Operation $Type -KeyPath $keyPath `
+                -ValueName $valueName -KeyValue $keyValue
+        }
+        'scheduledtaskexists' {
+            $name = $Parameters['name']
+            if (-not $name -and $Parameters.ContainsKey('taskname')) { $name = $Parameters['taskname'] }
+            return Invoke-BasicScheduledTaskExistsCheck -Computer $Computer -Name $name
+        }
+        'eventlogerrorcount' {
+            $logFile = $Parameters['logfile']
+            if (-not $logFile -and $Parameters.ContainsKey('log')) { $logFile = $Parameters['log'] }
+            if (-not $logFile -and $Parameters.ContainsKey('name')) { $logFile = $Parameters['name'] }
+            $hours = 24
+            if ($Parameters['hours']) { $hours = [int]$Parameters['hours'] }
+            return Invoke-BasicEventLogErrorCountCheck -Computer $Computer -LogFile $logFile -Hours $hours
+        }
+        'freediskspace' {
+            $drive = $Parameters['driveletter']
+            if (-not $drive -and $Parameters.ContainsKey('drive')) { $drive = $Parameters['drive'] }
+            if (-not $drive -and $Parameters.ContainsKey('name')) { $drive = $Parameters['name'] }
+            $minimum = $Parameters['minimumsize']
+            if (-not $minimum -and $Parameters.ContainsKey('minimum')) { $minimum = $Parameters['minimum'] }
+            return Invoke-BasicReusableDiskCheck -Computer $Computer -Operation $Type `
+                -DriveLetter $drive -MinimumSize $minimum
+        }
+        'drivesize' {
+            $drive = $Parameters['driveletter']
+            if (-not $drive -and $Parameters.ContainsKey('drive')) { $drive = $Parameters['drive'] }
+            if (-not $drive -and $Parameters.ContainsKey('name')) { $drive = $Parameters['name'] }
+            $minimum = $Parameters['minimumsize']
+            if (-not $minimum -and $Parameters.ContainsKey('minimum')) { $minimum = $Parameters['minimum'] }
+            return Invoke-BasicReusableDiskCheck -Computer $Computer -Operation $Type `
+                -DriveLetter $drive -MinimumSize $minimum
+        }
+        'logicaldeviceerror' {
+            return Invoke-BasicLogicalDeviceErrorCheck -Computer $Computer
+        }
+        'reboot' {
+            $force = $false
+            if ($Parameters.ContainsKey('force')) { $force = ([string]$Parameters['force'] -ieq 'true' -or [string]$Parameters['force'] -eq '1') }
+            $dryRun = $false
+            if ($Parameters.ContainsKey('dryrun')) { $dryRun = ([string]$Parameters['dryrun'] -ieq 'true' -or [string]$Parameters['dryrun'] -eq '1') }
+            return Invoke-BasicFlowCheck -Computer $Computer -Operation $Type -Force $force -DryRun $dryRun
+        }
+        'shutdown' {
+            $force = $false
+            if ($Parameters.ContainsKey('force')) { $force = ([string]$Parameters['force'] -ieq 'true' -or [string]$Parameters['force'] -eq '1') }
+            $dryRun = $false
+            if ($Parameters.ContainsKey('dryrun')) { $dryRun = ([string]$Parameters['dryrun'] -ieq 'true' -or [string]$Parameters['dryrun'] -eq '1') }
+            return Invoke-BasicFlowCheck -Computer $Computer -Operation $Type -Force $force -DryRun $dryRun
+        }
+        'sleep' {
+            $time = $Parameters['time']
+            return Invoke-BasicFlowCheck -Computer $Computer -Operation $Type -Time $time
+        }
+        'quit' {
+            return Invoke-BasicFlowCheck -Computer $Computer -Operation $Type
         }
         default {
             return New-BasicCheckEvent -Result 'failure' -Verification $Type `
