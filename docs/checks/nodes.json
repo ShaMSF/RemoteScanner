@@ -1766,15 +1766,15 @@
     {
       "type": "verifydnstocomputername",
       "file": "verifydnstocomputername.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Windows Version",
-      "example": "<verifydnstocomputername />",
+      "status": "PowerShell implemented",
+      "description": "Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.",
+      "example": "<check name=\"Example verifydnstocomputername\" type=\"verifydnstocomputername\" />",
       "legacy_lines": [
         332
       ],
-      "audit": "pending"
+      "audit": "success=local computer name match; failure=name mismatch; pass=True; see tests/VerifyDnsToComputerNameCheckTest.ps1"
     },
     {
       "type": "vpro",

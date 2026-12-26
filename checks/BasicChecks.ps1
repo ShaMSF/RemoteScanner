@@ -405,6 +405,24 @@ function Invoke-BasicDomainRoleCheck {
         -Name '' -Comment 'Unable to retrieve'
 }
 
+function Invoke-BasicVerifyDnsToComputerNameCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        return @{ Name = [string]$cs.Name }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' -Processor $processor
+    $localComputerName = if ($result) { [string]$result.Name } else { '' }
+    if (-not [string]::IsNullOrWhiteSpace($localComputerName) -and $localComputerName -ieq $Computer) {
+        return New-BasicCheckEvent -Result 'success' -Verification 'verifydnstocomputername' `
+            -Name $localComputerName -Comment ''
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'verifydnstocomputername' `
+        -Name "$localComputerName != $Computer" -Comment 'DNS Error'
+}
+
 function Invoke-BasicDiskCheck {
     param([string]$Computer)
     $processor = {
@@ -578,6 +596,7 @@ function Invoke-RemoteScannerCheck {
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
+        'verifydnstocomputername' { return Invoke-BasicVerifyDnsToComputerNameCheck -Computer $Computer }
         'macaddress' {
             $query = $Parameters['query']
             if (-not $query -and $Parameters.ContainsKey('filter')) { $query = $Parameters['filter'] }

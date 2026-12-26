@@ -1,25 +1,26 @@
 # verifydnstocomputername
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Windows Version
+Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.
 
 ## What it does
 
-Windows Version
+Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.
 
 ## Example
 
 ```xml
-<verifydnstocomputername />
+<check name="Example verifydnstocomputername" type="verifydnstocomputername" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=local computer name match; failure=name mismatch; pass=True; see tests/VerifyDnsToComputerNameCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 332
+- PowerShell dispatcher: checks\BasicChecks.ps1
