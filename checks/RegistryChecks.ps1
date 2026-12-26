@@ -182,6 +182,52 @@ function Invoke-BasicRegistrySetValueCheck {
     }
 }
 
+function Invoke-BasicFailedSystemApplicationsCheck {
+    param([string]$Computer, [string]$RegistryPath)
+    $verification = 'failedsystemapplications'
+    if ([string]::IsNullOrWhiteSpace($RegistryPath)) {
+        $RegistryPath = 'HKLM:\SOFTWARE\Microsoft\SMS\Mobile Client\Software Distribution\Execution History\System'
+    }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($RegistryPath)
+        try {
+            $failed = @()
+            if (Test-Path -LiteralPath $RegistryPath -ErrorAction SilentlyContinue) {
+                foreach ($package in @(Get-ChildItem -LiteralPath $RegistryPath -ErrorAction SilentlyContinue)) {
+                    foreach ($entry in @(Get-ChildItem -LiteralPath $package.PSPath -ErrorAction SilentlyContinue)) {
+                        $property = Get-ItemProperty -LiteralPath $entry.PSPath -Name '_State' -ErrorAction SilentlyContinue
+                        $stateProperty = $property.PSObject.Properties['_State']
+                        if ($stateProperty -and [string]$stateProperty.Value -eq 'Failure') {
+                            $failed += @{ PackageId = [string]$package.PSChildName; State = 'Failure' }
+                        }
+                    }
+                }
+            }
+            return @{ QuerySucceeded = $true; FailedPackages = $failed }
+        } catch { return $null }
+    } -ArgumentList @($RegistryPath)
+    if ($null -eq $nativeResult) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name 'Could not query registry' -Comment ''
+    }
+    $events = @()
+    $failed = @()
+    if ($nativeResult.FailedPackages) { $failed = @($nativeResult.FailedPackages) }
+    foreach ($item in $failed) {
+        if (-not $item) { continue }
+        $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name ([string]$item.PackageId) -Comment 'Failure'
+    }
+    if ($failed.Count -gt 0) {
+        $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name 'Failed system programs detected in SMS execution history' -Comment ([string]$failed.Count)
+    } else {
+        $events += New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name 'No failed system programs detected in SMS execution history' -Comment '0'
+    }
+    return $events
+}
+
 function Invoke-BasicRegistryDeleteValueCheck {
     param([string]$Computer, [string]$KeyPath, [string]$ValueName)
     $verification = 'registrykeydeletevalue'

@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**82 PowerShell/orchestration nodes; 61 deferred legacy nodes.**
+**83 PowerShell/orchestration nodes; 60 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -29,6 +29,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `environmentvariablevalue` | PowerShell implemented | [`environmentvariablevalue.md`](environmentvariablevalue.md) |
 | `environmentvariablevaluecontains` | PowerShell implemented | [`environmentvariablevaluecontains.md`](environmentvariablevaluecontains.md) |
 | `eventlogerrorcount` | PowerShell implemented | [`eventlogerrorcount.md`](eventlogerrorcount.md) |
+| `failedsystemapplications` | PowerShell implemented | [`failedsystemapplications.md`](failedsystemapplications.md) |
 | `filecontainserrorstring` | PowerShell implemented | [`filecontainserrorstring.md`](filecontainserrorstring.md) |
 | `filecontainsstring` | PowerShell implemented | [`filecontainsstring.md`](filecontainsstring.md) |
 | `filecontainsstringinlastlines` | PowerShell implemented | [`filecontainsstringinlastlines.md`](filecontainsstringinlastlines.md) |
@@ -113,7 +114,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `databaseconnection` | Deferred legacy VBS node | [`databaseconnection.md`](databaseconnection.md) |
 | `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `executenodes` | Deferred legacy VBS node | [`executenodes.md`](executenodes.md) |
-| `failedsystemapplications` | Deferred legacy VBS node | [`failedsystemapplications.md`](failedsystemapplications.md) |
 | `ingroup` | Deferred legacy VBS node | [`ingroup.md`](ingroup.md) |
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |
 | `issms2003clientinstalled` | Deferred legacy VBS node | [`issms2003clientinstalled.md`](issms2003clientinstalled.md) |

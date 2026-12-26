@@ -597,6 +597,10 @@ function Invoke-RemoteScannerCheck {
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
         'verifydnstocomputername' { return Invoke-BasicVerifyDnsToComputerNameCheck -Computer $Computer }
+        'failedsystemapplications' {
+            return Invoke-BasicFailedSystemApplicationsCheck -Computer $Computer `
+                -RegistryPath ([string]$Parameters['registrypath'])
+        }
         'win32_ntlogevent' {
             return Invoke-BasicWin32NtLogEventCheck -Computer $Computer `
                 -EventCode ([string]$Parameters['eventcode']) -DaysAgo ([string]$Parameters['daysago'])
