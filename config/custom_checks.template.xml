@@ -4,7 +4,6 @@
     <group name="File Checks" description="Remote file and folder existence checks">
       <check name="File Exists - hosts" type="fileexists" path="C:\Windows\System32\drivers\etc\hosts" description="Check whether a file exists on the remote machine" />
       <check name="Folder Exists - Windows" type="folderexists" path="C:\Windows" description="Check whether a folder exists on the remote machine" />
-      <check name="File Exists - winget_upgrade.cmd" type="fileexists" path="C:\Tools\winget_upgrade.cmd" />
     </group>
     <group name="Registry Checks" description="Read and compare remote registry values">
       <check name="Windows Product Name" type="registrykeyvalue" key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" value="ProductName" keytype="REG_SZ" description="Report the Windows product name from the registry" />

@@ -7,3 +7,30 @@ __pycache__/
 data/test*.xml
 data/gui_*.xml
 tools/PsExec/
+
+# Local runtime data and user-specific configuration
+data/RemoteScanner.xml
+data/*concurrency*.xml
+data/worker_test.xml
+data/*.saveas.xml
+config/custom_checks.xml
+
+# Homelab-specific integration tests (run locally with your own hosts)
+tests/BlankOutputChecksTest.ps1
+tests/CopySequenceTest.ps1
+tests/FastPingCheckTest.ps1
+tests/FileChecksTest.ps1
+tests/FileMenuTest.ps1
+tests/GuiHandlerTest.ps1
+tests/GuiParameterScanTest.ps1
+tests/GuiPingOfflineTest.ps1
+tests/IndividualAccessGateTest.ps1
+tests/IndividualAccessRealTest.ps1
+tests/InvertSelectionTest.ps1
+tests/PingChecksTest.ps1
+tests/ProcessChecksTest.ps1
+tests/PsExecChecksTest.ps1
+tests/RegistryBlankTest.ps1
+tests/RegistryChecksTest.ps1
+tests/ScanParameterTest.ps1
+tests/ServiceChecksTest.ps1

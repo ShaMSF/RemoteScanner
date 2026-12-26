@@ -31,7 +31,12 @@ function Get-RemoteScannerCustomConfigPath {
     if ([string]::IsNullOrWhiteSpace($folder)) {
         $folder = Join-Path (Get-Location).Path 'config'
     }
-    return Join-Path $folder 'custom_checks.xml'
+    $customPath = Join-Path $folder 'custom_checks.xml'
+    $templatePath = Join-Path $folder 'custom_checks.template.xml'
+    if (-not (Test-Path -LiteralPath $customPath) -and (Test-Path -LiteralPath $templatePath)) {
+        Copy-Item -LiteralPath $templatePath -Destination $customPath -Force
+    }
+    return $customPath
 }
 
 function Import-RemoteScannerConfig {

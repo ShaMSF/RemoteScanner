@@ -1,4 +1,7 @@
-param([int]$Concurrency = 3)
+param(
+    [int]$Concurrency = 3,
+    [string[]]$Hosts = @('TEST-HOST1', 'TEST-HOST2', 'TEST-HOST3')
+)
 
 $ErrorActionPreference = 'Stop'
 $dataFile = Join-Path $PSScriptRoot '..\data\concurrency_test.xml'
@@ -7,10 +10,10 @@ $root = $document.CreateElement('scanner')
 [void]$document.AppendChild($root)
 $dataNode = $document.CreateElement('data')
 [void]$root.AppendChild($dataNode)
-$testHosts = @('POI-PC', 'POI-LT', '192.0.2.1')
-if ($Concurrency -le 1) {
-    $testHosts = @('POI-PC', 'POI-LT')
-} else {
+$testHosts = @($Hosts)
+if ($Concurrency -le 1 -and $testHosts.Count -gt 2) {
+    $testHosts = @($testHosts | Select-Object -First 2)
+} elseif ($Concurrency -gt 1) {
     $concurrencyNode = $document.CreateElement('concurrency')
     $concurrencyNode.InnerText = [string]$Concurrency
     [void]$dataNode.AppendChild($concurrencyNode)

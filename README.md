@@ -24,7 +24,7 @@ The GUI has the same basic areas as the earlier Python version:
 - **Start Scan / Stop Scan** controls and selected-check label
 - A selectable computer summary grid
 - A detail grid for the XML check events
-- A status bar showing records and the current data file
+- A status bar showing records and only the current data file name
 
 Additional **File** menu commands for managing the computer table:
 
@@ -49,7 +49,7 @@ Selection checkbox states are saved as `selected="true"` or `selected="false"` a
 
 Adding a machine that is already present shows an FYI prompt listing the duplicates. After a scan, `failurepoints = 0` automatically unselects a fully successful machine; nonzero failure points leave it selected for troubleshooting or retry.
 
-The included `data\RemoteScanner.xml` contains a real `POI-PC` example result. Use **File → Open Data File...** to choose another XML data file.
+The local `data\\RemoteScanner.xml` file is runtime data and is ignored by Git. Use **File → Open Data File...** to choose another XML data file; a fresh clone starts with an empty data file.
 
 To scan:
 
@@ -80,14 +80,14 @@ Run one check without the GUI:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\RemoteScanner.ps1 `
-  -Computer Poi-PC -Check ping -Cli -DataFile data\test.xml -Verbose
+  -Computer <hostname> -Check ping -Cli -DataFile data\test.xml -Verbose
 ```
 
 Run all basic checks:
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File .\RemoteScanner.ps1 `
-  -Computer Poi-PC -Check all -Cli -DataFile data\RemoteScanner.xml -Verbose
+  -Computer <hostname> -Check all -Cli -DataFile data\RemoteScanner.xml -Verbose
 ```
 
 The CLI writes the same XML events and summary variables as the GUI and prints computer, network status, IP troubleshooting information, status, success points, and failure points.
@@ -115,4 +115,4 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 ## Verification
 
-The initial project was exercised on `Poi-PC`: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**, and the ping result included both IPv4 and IPv6 addresses when available.
+The initial project was exercised on a Windows homelab host: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**. IP addresses and logged-on user names remain local result data, not repository content.
