@@ -14,7 +14,7 @@
                       },
                       {
                           "type":  "fileexists",
-                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt"
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\existing.txt"
                       },
                       {
                           "service":  "RemoteRegistry",
@@ -44,7 +44,7 @@
                        {
                            "Result":  "success",
                            "Verification":  "fileexists",
-                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\existing.txt",
                            "Comment":  "Exists"
                        },
                        {
@@ -60,13 +60,11 @@
         "Scenario":  "random-success-order",
         "Steps":  [
                       {
-                          "service":  "RemoteRegistry",
-                          "type":  "servicestate",
-                          "state":  "Running"
+                          "type":  "ping"
                       },
                       {
                           "type":  "fileexists",
-                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt"
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\existing.txt"
                       },
                       {
                           "type":  "wmi"
@@ -76,20 +74,22 @@
                           "keypath":  "HKCU:\\RemoteScannerNodeAuditMulti"
                       },
                       {
-                          "type":  "ping"
+                          "service":  "RemoteRegistry",
+                          "type":  "servicestate",
+                          "state":  "Running"
                       }
                   ],
         "Events":  [
                        {
                            "Result":  "success",
-                           "Verification":  "servicestate",
-                           "Name":  "RemoteRegistry",
-                           "Comment":  "State: Running Start mode: Manual"
+                           "Verification":  "pingcomputer",
+                           "Name":  "On-line",
+                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
                        },
                        {
                            "Result":  "success",
                            "Verification":  "fileexists",
-                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\existing.txt",
                            "Comment":  "Exists"
                        },
                        {
@@ -106,9 +106,9 @@
                        },
                        {
                            "Result":  "success",
-                           "Verification":  "pingcomputer",
-                           "Name":  "On-line",
-                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
+                           "Verification":  "servicestate",
+                           "Name":  "RemoteRegistry",
+                           "Comment":  "State: Running Start mode: Manual"
                        }
                    ],
         "Pass":  true
@@ -117,18 +117,19 @@
         "Scenario":  "random-stop-on-file-failure",
         "Steps":  [
                       {
-                          "type":  "fileexists",
-                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt"
+                          "type":  "ping"
                       },
                       {
-                          "type":  "ping"
+                          "type":  "wmi"
                       },
                       {
                           "type":  "registrykeyexists",
                           "keypath":  "HKCU:\\RemoteScannerNodeAuditMulti"
                       },
                       {
-                          "type":  "wmi"
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\missing.txt",
+                          "name":  "RandomMissingFile",
+                          "type":  "fileexists"
                       },
                       {
                           "service":  "RemoteRegistry",
@@ -136,29 +137,16 @@
                           "state":  "Running"
                       },
                       {
-                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\missing.txt",
-                          "name":  "RandomMissingFile",
-                          "type":  "fileexists"
+                          "type":  "fileexists",
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\existing.txt"
                       }
                   ],
         "Events":  [
                        {
                            "Result":  "success",
-                           "Verification":  "fileexists",
-                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\existing.txt",
-                           "Comment":  "Exists"
-                       },
-                       {
-                           "Result":  "success",
                            "Verification":  "pingcomputer",
                            "Name":  "On-line",
                            "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
-                       },
-                       {
-                           "Result":  "success",
-                           "Verification":  "registrykeyexists",
-                           "Name":  "HKCU:\\RemoteScannerNodeAuditMulti",
-                           "Comment":  "Registry key exists"
                        },
                        {
                            "Result":  "success",
@@ -168,14 +156,14 @@
                        },
                        {
                            "Result":  "success",
-                           "Verification":  "servicestate",
-                           "Name":  "RemoteRegistry",
-                           "Comment":  "State: Running Start mode: Manual"
+                           "Verification":  "registrykeyexists",
+                           "Name":  "HKCU:\\RemoteScannerNodeAuditMulti",
+                           "Comment":  "Registry key exists"
                        },
                        {
                            "Result":  "failure",
                            "Verification":  "fileexists",
-                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_bd8a3589fce743f78fb73906d775a0b1\\missing.txt",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_4d26237c8806432babc2b6ba6cc1fa7e\\missing.txt",
                            "Comment":  "Does not exist or could not be queried"
                        }
                    ],
@@ -220,7 +208,7 @@
                            "Result":  "success",
                            "Verification":  "drivesize",
                            "Name":  "Disk report",
-                           "Comment":  "C: Free=403225 MB Size=1999068 MB; D: Free=1044408 MB Size=2000382 MB"
+                           "Comment":  "C: Free=402628 MB Size=1999068 MB; D: Free=1044408 MB Size=2000382 MB"
                        },
                        {
                            "Result":  "success",
@@ -238,7 +226,7 @@
                            "Result":  "success",
                            "Verification":  "lastbootuptime",
                            "Name":  "12/24/2026 23:39",
-                           "Comment":  "Uptime: 1 days, 15:03:18"
+                           "Comment":  "Uptime: 1 days, 16:38:13"
                        }
                    ],
         "Pass":  true
