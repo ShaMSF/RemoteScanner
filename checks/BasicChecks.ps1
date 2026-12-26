@@ -543,6 +543,7 @@ function Invoke-RemoteScannerCheck {
     switch ($Type.ToLowerInvariant()) {
         'ping'         { return Invoke-BasicPingCheck -Computer $Computer }
         'wmi'          { return Invoke-BasicWmiCheck -Computer $Computer }
+        'connecttowmi' { return Invoke-BasicWmiCheck -Computer $Computer }
         'loggedonuser' { return Invoke-BasicLoggedOnUserCheck -Computer $Computer }
         'uptime'       { return Invoke-BasicUptimeCheck -Computer $Computer }
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }

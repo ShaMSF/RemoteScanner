@@ -145,6 +145,7 @@ DESCRIPTIONS = {
     "logicalsharesecurity": "Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.",
     "getcomputername": "Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.",
     "createprocess": "Creates a hidden process on the target computer and returns the new process ID on success.",
+    "connecttowmi": "Tests CIM/WMI connectivity to the target and reports integrated authentication on success.",
 }
 
 EXAMPLES = {

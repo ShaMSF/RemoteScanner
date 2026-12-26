@@ -207,15 +207,15 @@
     {
       "type": "connecttowmi",
       "file": "connecttowmi.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Windows Version",
-      "example": "<connecttowmi />",
+      "status": "PowerShell implemented",
+      "description": "Tests CIM/WMI connectivity to the target and reports integrated authentication on success.",
+      "example": "<check name=\"Example connecttowmi\" type=\"connecttowmi\" />",
       "legacy_lines": [
         296
       ],
-      "audit": "pending"
+      "audit": "success=integrated authentication; failure=invalid host; pass=True; see tests/ConnectToWmiCheckTest.ps1"
     },
     {
       "type": "copyfile",

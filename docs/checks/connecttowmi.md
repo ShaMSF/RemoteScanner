@@ -1,25 +1,26 @@
 # connecttowmi
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Windows Version
+Tests CIM/WMI connectivity to the target and reports integrated authentication on success.
 
 ## What it does
 
-Windows Version
+Tests CIM/WMI connectivity to the target and reports integrated authentication on success.
 
 ## Example
 
 ```xml
-<connecttowmi />
+<check name="Example connecttowmi" type="connecttowmi" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=integrated authentication; failure=invalid host; pass=True; see tests/ConnectToWmiCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 296
+- PowerShell dispatcher: checks\BasicChecks.ps1
