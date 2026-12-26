@@ -140,6 +140,7 @@ DESCRIPTIONS = {
     "appendtexttolocalfile": "Appends text to a local or UNC file unless the text is already present, using case-insensitive duplicate detection.",
     "oldfiles": "Reports files in a folder whose last-modified age exceeds maxage days, returning one event per file.",
     "deleteoldfiles": "Deletes files in a folder whose last-modified age exceeds maxage days and returns one event per file; recent files are left untouched.",
+    "fileshowstringaftermatch": "Finds a case-insensitive text match in a file and returns the text after it, preserving the legacy 10S01 success filter and no-match behavior.",
 }
 
 EXAMPLES = {
@@ -189,6 +190,7 @@ EXAMPLES = {
     "appendtexttolocalfile": 'filename="C:\\Temp\\hosts.txt" text="10.0.0.1 example-host"',
     "oldfiles": 'path="C:\\Temp\\folder" maxage="30"',
     "deleteoldfiles": 'path="C:\\Temp\\folder" maxage="30"',
+    "fileshowstringaftermatch": 'filename="C:\\Temp\\example.log" searchstring="needle"',
 }
 
 

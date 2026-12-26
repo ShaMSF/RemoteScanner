@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**66 PowerShell/orchestration nodes; 77 deferred legacy nodes.**
+**67 PowerShell/orchestration nodes; 76 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -33,6 +33,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `filedatemodified` | PowerShell implemented | [`filedatemodified.md`](filedatemodified.md) |
 | `fileexists` | PowerShell implemented | [`fileexists.md`](fileexists.md) |
 | `filereadline` | PowerShell implemented | [`filereadline.md`](filereadline.md) |
+| `fileshowstringaftermatch` | PowerShell implemented | [`fileshowstringaftermatch.md`](fileshowstringaftermatch.md) |
 | `filesize` | PowerShell implemented | [`filesize.md`](filesize.md) |
 | `fileversion` | PowerShell implemented | [`fileversion.md`](fileversion.md) |
 | `folderexists` | PowerShell implemented | [`folderexists.md`](folderexists.md) |
@@ -102,7 +103,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `domainrole` | Deferred legacy VBS node | [`domainrole.md`](domainrole.md) |
 | `executenodes` | Deferred legacy VBS node | [`executenodes.md`](executenodes.md) |
 | `failedsystemapplications` | Deferred legacy VBS node | [`failedsystemapplications.md`](failedsystemapplications.md) |
-| `fileshowstringaftermatch` | Deferred legacy VBS node | [`fileshowstringaftermatch.md`](fileshowstringaftermatch.md) |
 | `getcomputername` | Deferred legacy VBS node | [`getcomputername.md`](getcomputername.md) |
 | `getdnsserversearchorder` | Deferred legacy VBS node | [`getdnsserversearchorder.md`](getdnsserversearchorder.md) |
 | `ingroup` | Deferred legacy VBS node | [`ingroup.md`](ingroup.md) |

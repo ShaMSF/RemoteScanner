@@ -765,6 +765,19 @@ function Invoke-RemoteScannerCheck {
             if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
             return Invoke-BasicFileVersionCheck -Computer $Computer -Path $path -ExpectedVersion $expected
         }
+        'fileshowstringaftermatch' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $searchString = $Parameters['searchstring']
+            if (-not $searchString -and $Parameters.ContainsKey('search')) { $searchString = $Parameters['search'] }
+            if (-not $searchString -and $Parameters.ContainsKey('expected')) { $searchString = $Parameters['expected'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicFileShowStringAfterMatchCheck -Computer $Computer -FileName $fileName `
+                -SearchString $searchString -SourceBase $sourceBase
+        }
         'filecontainsstring' {
             $fileName = $Parameters['filename']
             if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }

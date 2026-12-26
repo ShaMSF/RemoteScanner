@@ -569,15 +569,15 @@
     {
       "type": "fileshowstringaftermatch",
       "file": "fileshowstringaftermatch.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<fileshowstringaftermatch name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Finds a case-insensitive text match in a file and returns the text after it, preserving the legacy 10S01 success filter and no-match behavior.",
+      "example": "<check name=\"Example fileshowstringaftermatch\" type=\"fileshowstringaftermatch\" filename=\"C:\\Temp\\example.log\" searchstring=\"needle\" />",
       "legacy_lines": [
         247
       ],
-      "audit": "pending"
+      "audit": "success=10S01 match and post-match extraction; failure=non-10S01 match and missing file; pass=True; see tests/FileShowStringAfterMatchCheckTest.ps1"
     },
     {
       "type": "filesize",

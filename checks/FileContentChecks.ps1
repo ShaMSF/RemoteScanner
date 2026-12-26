@@ -121,3 +121,43 @@ function Invoke-BasicFileContentCheck {
         }
     }
 }
+
+function Invoke-BasicFileShowStringAfterMatchCheck {
+    param([string]$Computer, [string]$FileName, [string]$SearchString, [string]$SourceBase)
+    $verification = 'fileshowstringaftermatch'
+    if ([string]::IsNullOrWhiteSpace($FileName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName -Comment 'Missing filename parameter'
+    }
+    if ($null -eq $SearchString) { $SearchString = '' }
+    if ($SearchString.Length -eq 0) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName -Comment 'Missing search string parameter'
+    }
+    if ($FileName) { $FileName = $FileName -ireplace '%COMPUTERNAME%', $Computer }
+    $resolvedFile = Resolve-RemoteScannerLocalPath -Path $FileName -Base $SourceBase
+    $isUncFile = Test-RemoteScannerUncPath -Path $resolvedFile
+    if (-not (Test-RemoteScannerLocalComputer -Computer $Computer) -and -not $isUncFile) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName `
+            -Comment 'For a local file, a remote target must be a UNC path (\\host\share\file).'
+    }
+
+    try {
+        $allText = Get-Content -LiteralPath $resolvedFile -Raw -ErrorAction Stop
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $resolvedFile `
+            -Comment "Problem opening file: $($_.Exception.Message)"
+    }
+    if ($null -eq $allText) { $allText = '' }
+    $lines = @($allText -split '\r?\n')
+    $events = @()
+    foreach ($line in $lines) {
+        if ($null -eq $line) { continue }
+        $index = $line.IndexOf($SearchString, [System.StringComparison]::OrdinalIgnoreCase)
+        if ($index -lt 0) { continue }
+        $location = $line.Substring($index + $SearchString.Length)
+        $location = $location.Replace(']LOG]!>', '').Replace("'", '')
+        $result = if ($line.Contains('10S01')) { 'success' } else { 'failure' }
+        $events += New-BasicCheckEvent -Result $result -Verification $verification `
+            -Name $resolvedFile -Comment $location
+    }
+    if ($events.Count -gt 0) { return $events }
+}
