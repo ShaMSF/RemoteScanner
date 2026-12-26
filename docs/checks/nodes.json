@@ -1816,15 +1816,15 @@
     {
       "type": "wmiobjectsdatahealth",
       "file": "wmiobjectsdatahealth.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<wmiobjectsdatahealth />",
+      "status": "PowerShell implemented",
+      "description": "Checks the WMI repository objects.data file age, with an optional path override for fresh and missing-file tests.",
+      "example": "<check name=\"Example wmiobjectsdatahealth\" type=\"wmiobjectsdatahealth\" path=\"C:\\Windows\\system32\\wbem\\repository\\OBJECTS.DATA\" />",
       "legacy_lines": [
         446
       ],
-      "audit": "pending"
+      "audit": "success=fresh file; failure=missing legacy path; pass=True; see tests/WmiObjectsDataHealthCheckTest.ps1"
     },
     {
       "type": "xml_querynode",

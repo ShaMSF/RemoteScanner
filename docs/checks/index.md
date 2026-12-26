@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**80 PowerShell/orchestration nodes; 63 deferred legacy nodes.**
+**81 PowerShell/orchestration nodes; 62 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -89,6 +89,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `uptime` | PowerShell implemented | [`uptime.md`](uptime.md) |
 | `verifydnstocomputername` | PowerShell implemented | [`verifydnstocomputername.md`](verifydnstocomputername.md) |
 | `wmi` | PowerShell implemented | [`wmi.md`](wmi.md) |
+| `wmiobjectsdatahealth` | PowerShell implemented | [`wmiobjectsdatahealth.md`](wmiobjectsdatahealth.md) |
 | `xml_querynode` | PowerShell implemented | [`xml_querynode.md`](xml_querynode.md) |
 
 ## Deferred legacy nodes
@@ -157,7 +158,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `timezonecorrect` | Deferred legacy VBS node | [`timezonecorrect.md`](timezonecorrect.md) |
 | `vpro` | Deferred legacy VBS node | [`vpro.md`](vpro.md) |
 | `win32_ntlogevent` | Deferred legacy VBS node | [`win32_ntlogevent.md`](win32_ntlogevent.md) |
-| `wmiobjectsdatahealth` | Deferred legacy VBS node | [`wmiobjectsdatahealth.md`](wmiobjectsdatahealth.md) |
 
 ## Audit
 

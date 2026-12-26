@@ -1,25 +1,26 @@
 # wmiobjectsdatahealth
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Checks the WMI repository objects.data file age, with an optional path override for fresh and missing-file tests.
 
 ## What it does
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Checks the WMI repository objects.data file age, with an optional path override for fresh and missing-file tests.
 
 ## Example
 
 ```xml
-<wmiobjectsdatahealth />
+<check name="Example wmiobjectsdatahealth" type="wmiobjectsdatahealth" path="C:\Windows\system32\wbem\repository\OBJECTS.DATA" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=fresh file; failure=missing legacy path; pass=True; see tests/WmiObjectsDataHealthCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 446
+- PowerShell dispatcher: checks\BasicChecks.ps1

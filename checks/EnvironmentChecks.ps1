@@ -122,6 +122,32 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function Invoke-BasicWmiObjectsDataHealthCheck {
+    param([string]$Computer, [string]$Path)
+    $verification = 'wmiobjectsdatahealth'
+    if ([string]::IsNullOrWhiteSpace($Path)) { $Path = "\\$Computer\admin$\system32\wbem\repository\FS\objects.data" }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Path)
+        if (-not (Test-Path -LiteralPath $Path -ErrorAction SilentlyContinue)) { return @{ Exists = $false } }
+        try {
+            $item = Get-Item -LiteralPath $Path -Force -ErrorAction Stop
+            return @{ Exists = $true; LastWriteTime = $item.LastWriteTime }
+        } catch { return $null }
+    } -ArgumentList @($Path)
+    if (-not $nativeResult -or -not $nativeResult.Exists) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path `
+            -Comment 'Can not connect to file' -Variables @{ field2 = 'WMI Cactus Possibly' }
+    }
+    $days = [int]([DateTime]::Now - [DateTime]$nativeResult.LastWriteTime).TotalDays
+    if ($days -gt 7) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name "$Path file $days days old" -Comment 'WMI Cactus - Please Repair' `
+            -Variables @{ field2 = 'WMI Cactus' }
+    }
+    return New-BasicCheckEvent -Result 'success' -Verification $verification `
+        -Name "objects.data file last modified$days days ago." -Comment ''
+}
+
 function ConvertTo-RemoteScannerNetworkAddress {
     param([string]$Address, [string]$SubnetMask)
     try {

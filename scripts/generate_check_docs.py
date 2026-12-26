@@ -154,6 +154,7 @@ DESCRIPTIONS = {
     "dhcpsettings": "Returns adapter service name, DHCP enabled state, and DHCP server values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
     "getdnsserversearchorder": "Returns adapter service name and DNS server search-order values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
     "ipsubnet": "Finds an IP-enabled adapter address and calculates its network address by bitwise-ANDing the IPv4 address with the adapter subnet mask.",
+    "wmiobjectsdatahealth": "Checks the WMI repository objects.data file age, with an optional path override for fresh and missing-file tests.",
 }
 
 EXAMPLES = {
@@ -211,6 +212,7 @@ EXAMPLES = {
     "dhcpsettings": 'query="where IPEnabled=true"',
     "getdnsserversearchorder": 'query="where IPEnabled=true"',
     "ipsubnet": 'ipaddress="192.168.1.10"',
+    "wmiobjectsdatahealth": 'path="C:\\Windows\\system32\\wbem\\repository\\OBJECTS.DATA"',
 }
 
 
