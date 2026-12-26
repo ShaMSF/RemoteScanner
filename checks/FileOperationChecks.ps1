@@ -1,9 +1,92 @@
+$script:RemoteScannerProjectRoot = $null
+$dir = $PSScriptRoot
+if (-not $dir) { $dir = (Get-Location).Path }
+while ($dir) {
+    if (Test-Path -LiteralPath (Join-Path $dir '.git') -PathType Container -ErrorAction SilentlyContinue) {
+        $script:RemoteScannerProjectRoot = $dir
+        break
+    }
+    $parent = Split-Path -Parent $dir -ErrorAction SilentlyContinue
+    if (-not $parent -or $parent -eq $dir) { break }
+    $dir = $parent
+}
+if (-not $script:RemoteScannerProjectRoot) { $script:RemoteScannerProjectRoot = Split-Path -Parent $PSScriptRoot }
+
+function Test-RemoteScannerUncPath {
+    param([string]$Path)
+    return ($Path.Length -gt 0 -and ([int][char]$Path[0] -eq 92))
+}
+
+function Resolve-RemoteScannerLocalPath {
+    param([string]$Path, [string]$Base)
+    if ([string]::IsNullOrWhiteSpace($Path)) { return $Path }
+    $rooted = $false
+    try { $rooted = [System.IO.Path]::IsPathRooted($Path) } catch {}
+    if ($rooted) { return $Path }
+
+    $basePath = $Base
+    if (-not $basePath) { $basePath = $script:RemoteScannerProjectRoot }
+    if (-not $basePath) { return $Path }
+    $relative = $Path -replace '/', '\'
+    if ($relative.StartsWith('.\\')) { $relative = $relative.Substring(2) }
+    $combined = Join-Path $basePath $relative -ErrorAction SilentlyContinue
+    if (-not $combined) { return $Path }
+    try { return [System.IO.Path]::GetFullPath($combined) } catch { return $combined }
+}
+
+function Invoke-RemoteScannerLocalCopyCheck {
+    param([string]$Operation, [string]$Source, [string]$Destination, [string]$Computer, [string]$SourceBase)
+    $verification = $Operation
+    $resolvedSource = Resolve-RemoteScannerLocalPath -Path $Source -Base $SourceBase
+    $isUncDestination = Test-RemoteScannerUncPath -Path $Destination
+    if (-not (Test-RemoteScannerLocalComputer -Computer $Computer) -and -not $isUncDestination) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source `
+            -Comment 'For a local source, a remote destination must be a UNC path (\\host\share\folder).'
+    }
+
+    try {
+        if ($Operation -eq 'copyfile') {
+            if (-not (Test-Path -LiteralPath $resolvedSource -PathType Leaf -ErrorAction SilentlyContinue)) {
+                return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment 'File does not exist'
+            }
+            if (Test-Path -LiteralPath $Destination -PathType Container -ErrorAction SilentlyContinue) {
+                $destinationPath = Join-Path $Destination (Split-Path -Leaf $resolvedSource)
+            } elseif ($Destination.EndsWith('\') -or $Destination.EndsWith('/')) {
+                return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "Cannot access folder $Destination"
+            } else {
+                $parent = Split-Path -Parent $Destination -ErrorAction SilentlyContinue
+                if (-not $parent -or -not (Test-Path -LiteralPath $parent -PathType Container -ErrorAction SilentlyContinue)) {
+                    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "Cannot access folder $Destination"
+                }
+                $destinationPath = $Destination
+            }
+            Copy-Item -LiteralPath $resolvedSource -Destination $destinationPath -Force -ErrorAction Stop
+            return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Source -Comment $Destination
+        }
+
+        if (-not (Test-Path -LiteralPath $resolvedSource -PathType Container -ErrorAction SilentlyContinue)) {
+            return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment 'Folder does not exist'
+        }
+        if (-not (Test-Path -LiteralPath $Destination -PathType Container -ErrorAction SilentlyContinue)) {
+            return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "Cannot access folder $Destination"
+        }
+        $trimChars = [char[]]@([char]92, [char]47)
+        $sourceLeaf = Split-Path -Leaf ($resolvedSource.TrimEnd($trimChars))
+        $target = Join-Path $Destination $sourceLeaf
+        Copy-Item -LiteralPath $resolvedSource -Destination $target -Recurse -Force -ErrorAction Stop
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Source -Comment $Destination
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "ERROR: $($_.Exception.Message)"
+    }
+}
+
 function Invoke-BasicFileOperationCheck {
     param(
         [string]$Computer,
         [string]$Operation,
         [string]$Source,
-        [string]$Destination
+        [string]$Destination,
+        [string]$SourceBase
     )
     $operation = $Operation.ToLowerInvariant()
     $verification = $operation
@@ -13,31 +96,15 @@ function Invoke-BasicFileOperationCheck {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment 'Missing source or target path'
     }
 
+    if ($operation -in @('copyfile', 'copyfolder')) {
+        return Invoke-RemoteScannerLocalCopyCheck -Operation $operation -Source $Source `
+            -Destination $Destination -Computer $Computer -SourceBase $SourceBase
+    }
+
     $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
         param($Operation, $Source, $Destination)
         try {
             switch ($Operation) {
-                'copyfile' {
-                    if (-not (Test-Path -LiteralPath $Source -PathType Leaf -ErrorAction SilentlyContinue)) { return 'NOTFOUND' }
-                    if (Test-Path -LiteralPath $Destination -PathType Container -ErrorAction SilentlyContinue) {
-                        $destinationPath = Join-Path $Destination (Split-Path -Leaf $Source)
-                    } elseif ($Destination.EndsWith('\') -or $Destination.EndsWith('/')) {
-                        return 'DESTNOTFOUND'
-                    } else {
-                        $parent = Split-Path -Parent $Destination -ErrorAction SilentlyContinue
-                        if (-not $parent -or -not (Test-Path -LiteralPath $parent -PathType Container -ErrorAction SilentlyContinue)) { return 'DESTNOTFOUND' }
-                        $destinationPath = $Destination
-                    }
-                    Copy-Item -LiteralPath $Source -Destination $destinationPath -Force -ErrorAction Stop
-                    return 'SUCCESS'
-                }
-                'copyfolder' {
-                    if (-not (Test-Path -LiteralPath $Source -PathType Container -ErrorAction SilentlyContinue)) { return 'NOTFOUND' }
-                    if (-not (Test-Path -LiteralPath $Destination -PathType Container -ErrorAction SilentlyContinue)) { return 'DESTNOTFOUND' }
-                    $target = Join-Path $Destination (Split-Path -Leaf $Source)
-                    Copy-Item -LiteralPath $Source -Destination $target -Recurse -Force -ErrorAction Stop
-                    return 'SUCCESS'
-                }
                 'deletefile' {
                     if (-not (Test-Path -LiteralPath $Source -PathType Leaf -ErrorAction SilentlyContinue)) { return 'NOTFOUND' }
                     Remove-Item -LiteralPath $Source -Force -ErrorAction Stop
@@ -60,8 +127,6 @@ function Invoke-BasicFileOperationCheck {
 
     if ($nativeResult -eq 'SUCCESS') {
         $comment = switch ($operation) {
-            'copyfile' { $Destination }
-            'copyfolder' { $Destination }
             'deletefile' { 'File deleted' }
             'deletefolder' { 'Folder deleted' }
             'createfolder' { 'Folder created' }
@@ -73,11 +138,8 @@ function Invoke-BasicFileOperationCheck {
         return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Source -Comment 'Folder already exists'
     }
     if ($nativeResult -eq 'NOTFOUND') {
-        $comment = if ($operation -in @('copyfolder', 'deletefolder', 'createfolder')) { 'Folder does not exist' } else { 'File does not exist' }
+        $comment = if ($operation -eq 'deletefolder') { 'Folder does not exist' } else { 'File does not exist' }
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment $comment
-    }
-    if ($nativeResult -eq 'DESTNOTFOUND') {
-        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "Cannot access folder $Destination"
     }
     if ($nativeResult -like 'ERROR:*') {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment $nativeResult

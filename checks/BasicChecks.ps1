@@ -675,8 +675,10 @@ function Invoke-RemoteScannerCheck {
             if (-not $source -and $Parameters.ContainsKey('path')) { $source = $Parameters['path'] }
             $destination = $Parameters['destination']
             if (-not $destination -and $Parameters.ContainsKey('dest')) { $destination = $Parameters['dest'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
             return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'copyfile' `
-                -Source $source -Destination $destination
+                -Source $source -Destination $destination -SourceBase $sourceBase
         }
         'copyfolder' {
             $source = $Parameters['source']
@@ -684,8 +686,10 @@ function Invoke-RemoteScannerCheck {
             if (-not $source -and $Parameters.ContainsKey('path')) { $source = $Parameters['path'] }
             $destination = $Parameters['destination']
             if (-not $destination -and $Parameters.ContainsKey('dest')) { $destination = $Parameters['dest'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
             return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'copyfolder' `
-                -Source $source -Destination $destination
+                -Source $source -Destination $destination -SourceBase $sourceBase
         }
         'deletefile' {
             $path = $Parameters['filename']
