@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**63 PowerShell/orchestration nodes; 80 deferred legacy nodes.**
+**64 PowerShell/orchestration nodes; 79 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -11,6 +11,7 @@ Each document contains a description, behavior, an XML example, source reference
 | Node | Status | Document |
 |---|---|---|
 | `all` | PowerShell orchestration implemented | [`all.md`](all.md) |
+| `appendtexttolocalfile` | PowerShell implemented | [`appendtexttolocalfile.md`](appendtexttolocalfile.md) |
 | `computerinfo` | PowerShell implemented | [`computerinfo.md`](computerinfo.md) |
 | `copyfile` | PowerShell implemented | [`copyfile.md`](copyfile.md) |
 | `copyfolder` | PowerShell implemented | [`copyfolder.md`](copyfolder.md) |
@@ -88,7 +89,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `ad_removeworkstationfromglobalgroup` | Deferred with SMS/AD | [`ad_removeworkstationfromglobalgroup.md`](ad_removeworkstationfromglobalgroup.md) |
 | `adsite` | Deferred legacy VBS node | [`adsite.md`](adsite.md) |
 | `appenddnssuffixsearchorder` | Deferred legacy VBS node | [`appenddnssuffixsearchorder.md`](appenddnssuffixsearchorder.md) |
-| `appendtexttolocalfile` | Deferred legacy VBS node | [`appendtexttolocalfile.md`](appendtexttolocalfile.md) |
 | `assistinifile` | Deferred legacy VBS node | [`assistinifile.md`](assistinifile.md) |
 | `bluetooth` | Deferred legacy VBS node | [`bluetooth.md`](bluetooth.md) |
 | `computerismemberofglobalgroup` | Deferred legacy VBS node | [`computerismemberofglobalgroup.md`](computerismemberofglobalgroup.md) |

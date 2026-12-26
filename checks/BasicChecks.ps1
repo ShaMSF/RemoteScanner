@@ -696,6 +696,18 @@ function Invoke-RemoteScannerCheck {
             return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'copyfolder' `
                 -Source $source -Destination $destination -SourceBase $sourceBase
         }
+        'appendtexttolocalfile' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $text = $Parameters['text']
+            if (-not $text -and $Parameters.ContainsKey('content')) { $text = $Parameters['content'] }
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicAppendTextToLocalFileCheck -Computer $Computer -FileName $fileName `
+                -Text $text -SourceBase $sourceBase
+        }
         'deletefile' {
             $path = $Parameters['filename']
             if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }

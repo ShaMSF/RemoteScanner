@@ -146,3 +146,44 @@ function Invoke-BasicFileOperationCheck {
     }
     return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Source -Comment "File operation could not be completed: $nativeResult"
 }
+
+function Invoke-BasicAppendTextToLocalFileCheck {
+    param([string]$Computer, [string]$FileName, [string]$Text, [string]$SourceBase)
+    $verification = 'appendtexttolocalfile'
+    if ([string]::IsNullOrWhiteSpace($FileName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName -Comment 'Missing filename parameter'
+    }
+    if ([string]::IsNullOrEmpty($Text)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName -Comment 'Missing text parameter'
+    }
+    if ($FileName) { $FileName = $FileName -ireplace '%COMPUTERNAME%', $Computer }
+    $resolvedFile = Resolve-RemoteScannerLocalPath -Path $FileName -Base $SourceBase
+    $isUncFile = Test-RemoteScannerUncPath -Path $resolvedFile
+    if (-not (Test-RemoteScannerLocalComputer -Computer $Computer) -and -not $isUncFile) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $FileName `
+            -Comment 'For a local file, a remote target must be a UNC path (\\host\share\file).'
+    }
+
+    try {
+        $allText = Get-Content -LiteralPath $resolvedFile -Raw -ErrorAction Stop
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $resolvedFile `
+            -Comment "Problem opening file: $($_.Exception.Message)"
+    }
+    if ($null -eq $allText) { $allText = '' }
+    if ($allText.IndexOf($Text, [System.StringComparison]::OrdinalIgnoreCase) -ge 0) {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $resolvedFile `
+            -Comment 'Text already in file'
+    }
+
+    try {
+        $prefix = ''
+        if ($allText.Length -gt 0 -and -not $allText.EndsWith("`n")) { $prefix = "`r`n" }
+        [System.IO.File]::AppendAllText($resolvedFile, $prefix + $Text + "`r`n")
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $resolvedFile `
+            -Comment 'Text written to file'
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $resolvedFile `
+            -Comment "Error appending to file: $($_.Exception.Message)"
+    }
+}

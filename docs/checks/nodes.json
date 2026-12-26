@@ -144,15 +144,15 @@
     {
       "type": "appendtexttolocalfile",
       "file": "appendtexttolocalfile.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Generate CCR",
-      "example": "<appendtexttolocalfile filename=\"\\\\%COMPUTERNAME%\\admin$\\system32\\drivers\\etc\\hosts\" text=\"10.25.222.162   iaunsw179\" category=\"gen\" />",
+      "status": "PowerShell implemented",
+      "description": "Appends text to a local or UNC file unless the text is already present, using case-insensitive duplicate detection.",
+      "example": "<check name=\"Example appendtexttolocalfile\" type=\"appendtexttolocalfile\" filename=\"C:\\Temp\\hosts.txt\" text=\"10.0.0.1 example-host\" />",
       "legacy_lines": [
         342
       ],
-      "audit": "pending"
+      "audit": "success=append and duplicate detection; failure=missing file; pass=True; see tests/AppendTextToLocalFileCheckTest.ps1"
     },
     {
       "type": "assistinifile",

@@ -137,6 +137,7 @@ DESCRIPTIONS = {
     "shutdown": "Shuts down the target; force=true uses the forced-shutdown flag.",
     "sleep": "Waits for the specified number of seconds.",
     "quit": "Writes the final All Done event and requests that the scanner stop.",
+    "appendtexttolocalfile": "Appends text to a local or UNC file unless the text is already present, using case-insensitive duplicate detection.",
 }
 
 EXAMPLES = {
@@ -183,6 +184,7 @@ EXAMPLES = {
     "sleep": 'time="5"',
     "quit": '',
     "multistep": 'steps="ping|wmi|registrykeyexists|fileexists|servicestate"',
+    "appendtexttolocalfile": 'filename="C:\\Temp\\hosts.txt" text="10.0.0.1 example-host"',
 }
 
 
