@@ -117,6 +117,25 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 
 The initial project was exercised on a Windows homelab host: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**. IP addresses and logged-on user names remain local result data, not repository content.
 
+## Multi-step checks
+
+Multi-step checks reuse named checks in order. Define reusable checks normally, then reference them by name:
+
+```xml
+<check name="Windows Health" type="multistep">
+  <steps>
+    <step type="ping" />
+    <step type="wmi" />
+    <step ref="File Exists - hosts" />
+    <step ref="Windows Product Name" />
+  </steps>
+</check>
+```
+
+Each step can also define `type` and its parameters inline. Processing stops at the first failed step unless that step has `continueonerror="true"`. For GUI editing, the Parameters field accepts `steps=ping|wmi|ref=File Exists - hosts|ref=Windows Product Name`: use `|` between steps and `;` between attributes of one step, and avoid those characters inside values. Inline steps can use `type=fileexists;path=C:\Windows\System32\notepad.exe`. The editor also preserves child `<steps>` sections when other fields are edited.
+
+The tracked `config/custom_checks.template.xml` includes a **Windows Health Multi-Step** example using the reusable file and registry checks.
+
 ## Git workflow
 
 Commits on this machine use a post-commit hook that runs `git push -u origin HEAD` automatically. After each commit, confirm `git status -sb` shows no ahead/behind count and use a fresh `git ls-remote origin refs/heads/main` to verify the remote SHA.

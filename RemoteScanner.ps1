@@ -184,17 +184,124 @@ function Invoke-ScanChecks {
         [string]$CheckType,
         [hashtable]$Parameters = @{}
     )
-    if ($CheckType.ToLowerInvariant() -eq 'all') {
+    $normalizedCheck = $CheckType.ToLowerInvariant()
+    $isMultiStep = $normalizedCheck -eq 'multistep'
+    $pipeline = @()
+
+    if ($isMultiStep) {
+        $stepsJson = [string]$Parameters['stepsJson']
+        if ([string]::IsNullOrWhiteSpace($stepsJson) -and $Parameters.ContainsKey('steps')) {
+            $textSteps = @()
+            foreach ($stepText in ([string]$Parameters['steps']) -split '\|') {
+                if ([string]::IsNullOrWhiteSpace($stepText)) { continue }
+                $textStep = @{}
+                foreach ($part in $stepText -split ';') {
+                    $nameValue = $part -split '=', 2
+                    if ($nameValue.Count -eq 2) {
+                        $textStep[$nameValue[0]] = $nameValue[1]
+                    } elseif ($part -in @('ping', 'wmi')) {
+                        $textStep['type'] = $part
+                    }
+                }
+                if ($textStep.Count -gt 0) { $textSteps += $textStep }
+            }
+            if ($textSteps.Count -gt 0) {
+                $stepsJson = $textSteps | ConvertTo-Json -Depth 5 -Compress
+            }
+        }
+        if ([string]::IsNullOrWhiteSpace($stepsJson)) {
+            return @(New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                -Name 'Multi-step check' -Comment 'No steps defined')
+        }
+        try {
+            $stepObjects = $stepsJson | ConvertFrom-Json
+            if ($stepObjects -isnot [array]) { $stepObjects = @($stepObjects) }
+        } catch {
+            return @(New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                -Name 'Multi-step check' -Comment "Invalid steps JSON: $($_.Exception.Message)")
+        }
+
+        $reusableChecks = @{}
+        $reusableJson = [string]$Parameters['reusableChecksJson']
+        if (-not [string]::IsNullOrWhiteSpace($reusableJson)) {
+            try {
+                $reusableObjects = $reusableJson | ConvertFrom-Json
+                if ($reusableObjects -isnot [array]) { $reusableObjects = @($reusableObjects) }
+            } catch {
+                return @(New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                    -Name 'Multi-step check' -Comment "Invalid reusable checks JSON: $($_.Exception.Message)")
+            }
+            foreach ($reusableObject in $reusableObjects) {
+                $nameProperty = $reusableObject.PSObject.Properties['name']
+                if ($nameProperty) {
+                    $reusableChecks[[string]$nameProperty.Value] = $reusableObject
+                }
+            }
+        }
+
+        foreach ($stepObject in $stepObjects) {
+            $refProperty = $stepObject.PSObject.Properties['ref']
+            if ($refProperty) {
+                $ref = [string]$refProperty.Value
+                if (-not $reusableChecks.ContainsKey($ref)) {
+                    $pipeline += [pscustomobject]@{
+                        Type = 'missingref'; Parameters = @{}; ContinueOnError = $false; Ref = $ref
+                    }
+                    continue
+                }
+                $stepObject = $reusableChecks[$ref]
+            }
+            $typeProperty = $stepObject.PSObject.Properties['type']
+            if (-not $typeProperty -or [string]::IsNullOrWhiteSpace([string]$typeProperty.Value)) {
+                return @(New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                    -Name 'Multi-step check' -Comment 'A step is missing its type')
+            }
+            $stepParameters = @{}
+            $continueOnError = $false
+            foreach ($property in $stepObject.PSObject.Properties) {
+                if ($property.Name -eq 'continueonerror') {
+                    $continueOnError = [string]$property.Value -eq 'true'
+                } elseif ($property.Name -notin @('type', 'name', 'description', 'ref')) {
+                    $stepParameters[$property.Name] = [string]$property.Value
+                }
+            }
+            $pipeline += [pscustomobject]@{
+                Type = [string]$typeProperty.Value
+                Parameters = $stepParameters
+                ContinueOnError = $continueOnError
+            }
+        }
+        if ($pipeline.Count -eq 0) {
+            return @(New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                -Name 'Multi-step check' -Comment 'No valid steps defined')
+        }
+    } elseif ($normalizedCheck -eq 'all') {
         # Disk notes use field1/field2; run them before the user/uptime checks
         # so the final summary notes retain the logged-on user and uptime.
         $types = @('ping', 'wmi', 'disks', 'computerinfo', 'loggedonuser', 'uptime')
+        foreach ($type in $types) {
+            $pipeline += [pscustomobject]@{
+                Type = $type; Parameters = $Parameters; ContinueOnError = $false
+            }
+        }
     } else {
-        $types = @($CheckType)
+        $pipeline = @([pscustomobject]@{
+            Type = $CheckType; Parameters = $Parameters; ContinueOnError = $false
+        })
     }
+
     $events = @()
-    foreach ($type in $types) {
+    foreach ($step in $pipeline) {
         if ($script:ScannerState.StopRequested) { break }
-        $rawEvents = @(Invoke-RemoteScannerCheck -Computer $Computer -Type $type -Parameters $Parameters)
+        $type = [string]$step.Type
+        $refProperty = $step.PSObject.Properties['ref']
+        if ($refProperty -and $type -eq 'missingref') {
+            $events += New-BasicCheckEvent -Result 'failure' -Verification 'multistep' `
+                -Name $refProperty.Value -Comment "Reusable check not found: $($refProperty.Value)"
+            break
+        }
+        $stepParameters = $step.Parameters
+        $rawEvents = @(Invoke-RemoteScannerCheck -Computer $Computer -Type $type -Parameters $stepParameters)
         $validEvents = @()
         $checkFailed = $false
         foreach ($item in $rawEvents) {
@@ -205,9 +312,19 @@ function Invoke-ScanChecks {
         }
         $events += $validEvents
 
+        if ($isMultiStep -and $validEvents.Count -eq 0) {
+            $events += New-BasicCheckEvent -Result 'failure' -Verification $type.ToLowerInvariant() `
+                -Name $type -Comment 'Check returned no result'
+            $checkFailed = $true
+        }
+
+        # Multi-step checks stop at the first failed step unless that step
+        # explicitly allows continuing.
+        if ($isMultiStep -and $checkFailed -and -not $step.ContinueOnError) { break }
+
         # All Basic Scan is a pipeline: ping must succeed, then WMI
         # authentication must succeed, before the remaining checks run.
-        if ($type.ToLowerInvariant() -in @('ping', 'wmi')) {
+        if (-not $isMultiStep -and $type.ToLowerInvariant() -in @('ping', 'wmi')) {
             if ($validEvents.Count -eq 0) {
                 $events += New-BasicCheckEvent -Result 'failure' -Verification $type.ToLowerInvariant() `
                     -Name $type -Comment 'Check returned no result'
@@ -259,7 +376,7 @@ function Invoke-ScanForComputer {
     $objectNode = Ensure-ComputerObject -Document $document -Computer $Computer
     $normalizedCheck = $CheckType.ToLowerInvariant()
     $events = @()
-    if ($normalizedCheck -notin @('all', 'ping', 'wmi')) {
+    if ($normalizedCheck -notin @('all', 'ping', 'wmi', 'multistep')) {
         $accessEvents = @(Invoke-RemoteScannerAccessPrecheck -Computer $Computer)
         if ($accessEvents.Count -gt 0) { $events = $accessEvents }
     }

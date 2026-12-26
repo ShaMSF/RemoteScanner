@@ -19,5 +19,15 @@
       <check name="Remote Hostname" type="psexec" command="hostname" description="Run hostname remotely using PsExec" />
       <check name="Remote Whoami" type="psexec" command="whoami" description="Run whoami remotely using PsExec" />
     </group>
+    <group name="Multi-Step Checks" description="Reusable checks run in order; stop on first failure">
+      <check name="Windows Health Multi-Step" type="multistep" description="Ping, authenticate, verify hosts file, read Windows product name">
+        <steps>
+          <step type="ping" />
+          <step type="wmi" />
+          <step ref="File Exists - hosts" />
+          <step ref="Windows Product Name" />
+        </steps>
+      </check>
+    </group>
   </groups>
 </scanner>

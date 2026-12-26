@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<scanner>
+  <groups>
+    <group name="Reusable Tests" description="Reusable checks and multi-step tests">
+      <check name="Reusable File Windows" type="fileexists" path="C:\Windows\System32\notepad.exe" description="Reusable file existence check" />
+      <check name="Reusable Registry Product" type="registrykeyvalue" key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" value="ProductName" keytype="REG_SZ" description="Reusable registry value check" />
+      <check name="Multi Local Success" type="multistep" description="Ping, auth, reusable file, reusable registry">
+        <steps>
+          <step type="ping" />
+          <step type="wmi" />
+          <step ref="Reusable File Windows" />
+          <step ref="Reusable Registry Product" />
+        </steps>
+      </check>
+      <check name="Multi Local Stop" type="multistep" description="Stop when the file check fails">
+        <steps>
+          <step type="ping" />
+          <step type="fileexists" path="C:\NoSuchFolder-RemoteScanner" />
+          <step ref="Reusable Registry Product" />
+        </steps>
+      </check>
+    </group>
+  </groups>
+</scanner>

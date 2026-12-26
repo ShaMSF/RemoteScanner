@@ -666,6 +666,27 @@ function Show-RemoteScannerGui {
                 } catch { }
             }
         }
+        $reusableChecks = @()
+        foreach ($source in $sources) {
+            foreach ($checkNode in @($source.SelectNodes('//check'))) {
+                if ($checkNode.GetAttribute('type').ToLowerInvariant() -eq 'multistep') { continue }
+                $reusableCheck = @{
+                    name = $checkNode.GetAttribute('name')
+                    type = $checkNode.GetAttribute('type')
+                }
+                foreach ($attribute in $checkNode.Attributes) {
+                    if ($attribute.Name -notin @('name', 'type', 'description')) {
+                        $reusableCheck[$attribute.Name] = $attribute.Value
+                    }
+                }
+                $reusableChecks += $reusableCheck
+            }
+        }
+        $reusableChecksJson = ''
+        if ($reusableChecks.Count -gt 0) {
+            $reusableChecksJson = $reusableChecks | ConvertTo-Json -Depth 5 -Compress
+        }
+
         $config = New-Object System.Xml.XmlDocument
         $root = $config.CreateElement('scanner')
         [void]$config.AppendChild($root)
@@ -684,6 +705,22 @@ function Show-RemoteScannerGui {
                 foreach ($attribute in $check.Attributes) {
                     if ($attribute.Name -notin @('name', 'type', 'description')) {
                         $parameters[$attribute.Name] = $attribute.Value
+                    }
+                }
+                if ($check.GetAttribute('type').ToLowerInvariant() -eq 'multistep') {
+                    $stepObjects = @()
+                    foreach ($stepNode in @($check.SelectNodes('steps/step'))) {
+                        $stepObject = @{}
+                        foreach ($attribute in $stepNode.Attributes) {
+                            $stepObject[$attribute.Name] = $attribute.Value
+                        }
+                        $stepObjects += $stepObject
+                    }
+                    if ($stepObjects.Count -gt 0) {
+                        $parameters['stepsJson'] = $stepObjects | ConvertTo-Json -Depth 5 -Compress
+                    }
+                    if ($parameters.ContainsKey('stepsJson') -or $parameters.ContainsKey('steps')) {
+                        $parameters['reusableChecksJson'] = $reusableChecksJson
                     }
                 }
                 $checkItem.Tag = @{ Type = $check.GetAttribute('type'); Parameters = $parameters }
