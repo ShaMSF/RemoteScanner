@@ -324,15 +324,15 @@
     {
       "type": "desktopiconexists",
       "file": "desktopiconexists.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<desktopiconexists name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Checks for a filename on the logged-on user's desktop, using the legacy Documents and Settings path or an optional modern desktop-path override.",
+      "example": "<check name=\"Example desktopiconexists\" type=\"desktopiconexists\" filename=\"icon.txt\" desktoppath=\"C:/Temp/Desktop\" />",
       "legacy_lines": [
         420
       ],
-      "audit": "pending"
+      "audit": "success=existing desktop file with field1; failure=missing file/no user; pass=True; see tests/DesktopIconExistsCheckTest.ps1"
     },
     {
       "type": "dhcpsettings",

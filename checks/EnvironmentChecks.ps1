@@ -122,6 +122,45 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function Invoke-BasicDesktopIconExistsCheck {
+    param([string]$Computer, [string]$Filename, [string]$DesktopPath)
+    $verification = 'desktopiconexists'
+    if ([string]::IsNullOrWhiteSpace($Filename)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name '' `
+            -Comment 'File does not exist: '
+    }
+    $processor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        return @{ UserName = [string]$cs.UserName }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' -Processor $processor
+    $userName = if ($result) { [string]$result.UserName } else { '' }
+    if ([string]::IsNullOrWhiteSpace($userName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name '' `
+            -Comment 'No user logged on'
+    }
+    $user = $userName.Split([char]92)[-1]
+    if ([string]::IsNullOrWhiteSpace($DesktopPath)) {
+        $path = "\\$Computer\d$\Documents and Settings\$user\Desktop\$Filename"
+    } else {
+        $path = Join-Path -Path $DesktopPath -ChildPath $Filename -ErrorAction SilentlyContinue
+        if (-not $path) { $path = $Filename }
+    }
+    $exists = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Path)
+        return Test-Path -LiteralPath $Path -ErrorAction SilentlyContinue
+    } -ArgumentList @($path)
+    $variables = @{ field1 = $userName }
+    if ($exists) {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name '' `
+            -Comment "File exists: $Filename" -Variables $variables
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name '' `
+        -Comment "File does not exist: $Filename" -Variables $variables
+}
+
 function Invoke-BasicWin32NtLogEventCheck {
     param([string]$Computer, [string]$EventCode, [string]$DaysAgo)
     $verification = 'win32_ntlogevent'

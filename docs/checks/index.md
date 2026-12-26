@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**83 PowerShell/orchestration nodes; 60 deferred legacy nodes.**
+**84 PowerShell/orchestration nodes; 59 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -21,6 +21,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `deletefile` | PowerShell implemented | [`deletefile.md`](deletefile.md) |
 | `deletefolder` | PowerShell implemented | [`deletefolder.md`](deletefolder.md) |
 | `deleteoldfiles` | PowerShell implemented | [`deleteoldfiles.md`](deleteoldfiles.md) |
+| `desktopiconexists` | PowerShell implemented | [`desktopiconexists.md`](desktopiconexists.md) |
 | `dhcpsettings` | PowerShell implemented | [`dhcpsettings.md`](dhcpsettings.md) |
 | `disks` | PowerShell implemented | [`disks.md`](disks.md) |
 | `domainrole` | PowerShell implemented | [`domainrole.md`](domainrole.md) |
@@ -112,7 +113,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `bluetooth` | Deferred legacy VBS node | [`bluetooth.md`](bluetooth.md) |
 | `computerismemberofglobalgroup` | Deferred legacy VBS node | [`computerismemberofglobalgroup.md`](computerismemberofglobalgroup.md) |
 | `databaseconnection` | Deferred legacy VBS node | [`databaseconnection.md`](databaseconnection.md) |
-| `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `executenodes` | Deferred legacy VBS node | [`executenodes.md`](executenodes.md) |
 | `ingroup` | Deferred legacy VBS node | [`ingroup.md`](ingroup.md) |
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |

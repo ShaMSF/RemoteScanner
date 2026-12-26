@@ -157,6 +157,7 @@ DESCRIPTIONS = {
     "wmiobjectsdatahealth": "Checks the WMI repository objects.data file age, with an optional path override for fresh and missing-file tests.",
     "win32_ntlogevent": "PowerShell Get-WinEvent adaptation: returns success events for System entries matching an event code and days-ago window, with ISO timestamps; no matches emit no event.",
     "failedsystemapplications": "Enumerates SMS system execution-history registry keys and reports each Failure state plus the failed-program count; an optional registry path supports fixtures.",
+    "desktopiconexists": "Checks for a filename on the logged-on user's desktop, using the legacy Documents and Settings path or an optional modern desktop-path override.",
 }
 
 EXAMPLES = {
@@ -217,6 +218,7 @@ EXAMPLES = {
     "wmiobjectsdatahealth": 'path="C:\\Windows\\system32\\wbem\\repository\\OBJECTS.DATA"',
     "win32_ntlogevent": 'eventcode="7036" daysago="1"',
     "failedsystemapplications": 'registrypath="HKCU:\\RemoteScannerTests\\FailedSystemApplications"',
+    "desktopiconexists": 'filename="icon.txt" desktoppath="C:/Temp/Desktop"',
 }
 
 

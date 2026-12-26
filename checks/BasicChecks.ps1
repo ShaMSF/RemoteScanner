@@ -597,6 +597,10 @@ function Invoke-RemoteScannerCheck {
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
         'verifydnstocomputername' { return Invoke-BasicVerifyDnsToComputerNameCheck -Computer $Computer }
+        'desktopiconexists' {
+            return Invoke-BasicDesktopIconExistsCheck -Computer $Computer `
+                -Filename ([string]$Parameters['filename']) -DesktopPath ([string]$Parameters['desktoppath'])
+        }
         'failedsystemapplications' {
             return Invoke-BasicFailedSystemApplicationsCheck -Computer $Computer `
                 -RegistryPath ([string]$Parameters['registrypath'])
