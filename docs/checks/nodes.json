@@ -803,15 +803,15 @@
     {
       "type": "macaddress",
       "file": "macaddress.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Hello",
-      "example": "<macaddress query=\"where IPEnabled=True\" />",
+      "status": "PowerShell implemented",
+      "description": "Returns the service name and MAC address from Win32_NetworkAdapterConfiguration for an optional WQL query.",
+      "example": "<check name=\"Example macaddress\" type=\"macaddress\" query=\"where IPEnabled=true\" />",
       "legacy_lines": [
         396
       ],
-      "audit": "pending"
+      "audit": "success=local adapter service/MAC; failure=missing adapter; pass=True; see tests/MacAddressCheckTest.ps1"
     },
     {
       "type": "makeandmodel",

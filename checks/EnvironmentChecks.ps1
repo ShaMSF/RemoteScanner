@@ -86,3 +86,38 @@ function Invoke-BasicShareExistsCheck {
     return New-BasicCheckEvent -Result 'failure' -Verification $verification `
         -Name $shareName -Comment 'The share does not exist'
 }
+
+function Invoke-BasicMacAddressCheck {
+    param([string]$Computer, [string]$Query)
+    $verification = 'macaddress'
+    $filter = [string]$Query
+    if ($filter -match '^\s*where\s+') { $filter = $filter -replace '^\s*where\s+', '' }
+    $processor = {
+        param($items)
+        $found = $false
+        $serviceName = ''
+        $mac = ''
+        foreach ($item in @($items)) {
+            $found = $true
+            $serviceName = [string]$item.ServiceName
+            $mac = [string]$item.MACAddress
+        }
+        if (-not $found) { return $null }
+        return @{ Found = $true; ServiceName = $serviceName; MACAddress = $mac }
+    }
+    $parameters = @{
+        Computer = $Computer
+        ClassName = 'Win32_NetworkAdapterConfiguration'
+        Processor = $processor
+    }
+    if (-not [string]::IsNullOrWhiteSpace($filter)) { $parameters.Filter = $filter }
+    $result = Invoke-RemoteQuery @parameters
+    if ($result -and $result.Found) {
+        $serviceName = [string]$result.ServiceName
+        $mac = [string]$result.MACAddress
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Query `
+            -Comment "Service Name=$serviceName, MACAddress=$mac" -Variables @{ field2 = $mac }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Query `
+        -Comment 'Device does not exist'
+}

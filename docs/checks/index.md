@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**75 PowerShell/orchestration nodes; 68 deferred legacy nodes.**
+**76 PowerShell/orchestration nodes; 67 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -48,6 +48,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `logicaldeviceerror` | PowerShell implemented | [`logicaldeviceerror.md`](logicaldeviceerror.md) |
 | `logicalfilesecurity` | PowerShell implemented | [`logicalfilesecurity.md`](logicalfilesecurity.md) |
 | `logicalsharesecurity` | PowerShell implemented | [`logicalsharesecurity.md`](logicalsharesecurity.md) |
+| `macaddress` | PowerShell implemented | [`macaddress.md`](macaddress.md) |
 | `multistep` | PowerShell orchestration implemented | [`multistep.md`](multistep.md) |
 | `oldfiles` | PowerShell implemented | [`oldfiles.md`](oldfiles.md) |
 | `ping` | PowerShell implemented | [`ping.md`](ping.md) |
@@ -114,7 +115,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |
 | `issms2003clientinstalled` | Deferred legacy VBS node | [`issms2003clientinstalled.md`](issms2003clientinstalled.md) |
 | `lookupgroupmembership` | Deferred legacy VBS node | [`lookupgroupmembership.md`](lookupgroupmembership.md) |
-| `macaddress` | Deferred legacy VBS node | [`macaddress.md`](macaddress.md) |
 | `makeandmodel` | Deferred legacy VBS node | [`makeandmodel.md`](makeandmodel.md) |
 | `nbtstat_verifyhostname` | Deferred legacy VBS node | [`nbtstat_verifyhostname.md`](nbtstat_verifyhostname.md) |
 | `osd_cancelbuild` | Deferred legacy VBS node | [`osd_cancelbuild.md`](osd_cancelbuild.md) |

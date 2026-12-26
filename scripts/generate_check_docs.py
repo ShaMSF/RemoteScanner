@@ -149,6 +149,7 @@ DESCRIPTIONS = {
     "pingcomputer": "Pings the target and reports On-line on success or Unreachable/Request Timed Out on failure.",
     "lastbootuptime": "Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.",
     "domainrole": "Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.",
+    "macaddress": "Returns the service name and MAC address from Win32_NetworkAdapterConfiguration for an optional WQL query.",
 }
 
 EXAMPLES = {
@@ -202,6 +203,7 @@ EXAMPLES = {
     "logicalfilesecurity": 'filename="C:\\Temp\\example.txt" domain="CONTOSO" username="ExampleUser" mask="2032127"',
     "logicalsharesecurity": 'sharename="C$" domain="CONTOSO" username="ExampleUser" mask="2032127"',
     "createprocess": 'command="cmd.exe /c echo hello"',
+    "macaddress": 'query="where IPEnabled=true"',
 }
 
 

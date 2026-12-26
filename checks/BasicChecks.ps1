@@ -578,6 +578,11 @@ function Invoke-RemoteScannerCheck {
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
+        'macaddress' {
+            $query = $Parameters['query']
+            if (-not $query -and $Parameters.ContainsKey('filter')) { $query = $Parameters['filter'] }
+            return Invoke-BasicMacAddressCheck -Computer $Computer -Query $query
+        }
         'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }
         'fileexists'   { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
         'folderexists' { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
