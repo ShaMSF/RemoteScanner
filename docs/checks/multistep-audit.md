@@ -18,11 +18,11 @@ Real `Invoke-ScanChecks` executions; each scenario verifies event count and resu
 
 | Step result | Verification | Comment |
 |---|---|---|
-| success | pingcomputer | IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748 |
-| success | fileexists | Exists |
-| success | connecttowmi | Integrated authentication |
-| success | registrykeyexists | Registry key exists |
 | success | servicestate | State: Running Start mode: Manual |
+| success | pingcomputer | IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748 |
+| success | connecttowmi | Integrated authentication |
+| success | fileexists | Exists |
+| success | registrykeyexists | Registry key exists |
 
 **Pass: True**
 
@@ -31,8 +31,9 @@ Real `Invoke-ScanChecks` executions; each scenario verifies event count and resu
 | Step result | Verification | Comment |
 |---|---|---|
 | success | pingcomputer | IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748 |
-| success | connecttowmi | Integrated authentication |
 | success | registrykeyexists | Registry key exists |
+| success | connecttowmi | Integrated authentication |
+| success | fileexists | Exists |
 | failure | fileexists | Does not exist or could not be queried |
 
 **Pass: True**
@@ -43,10 +44,10 @@ Real `Invoke-ScanChecks` executions; each scenario verifies event count and resu
 |---|---|---|
 | success | pingcomputer | IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748 |
 | success | connecttowmi | Integrated authentication |
-| success | drivesize | C: Free=402628 MB Size=1999068 MB; D: Free=1044408 MB Size=2000382 MB |
+| success | drivesize | C: Free=402623 MB Size=1999068 MB; D: Free=1044369 MB Size=2000382 MB |
 | success | computerinfo | POI-PC   Microsoft Windows 11 Pro   Version 10.0.26300 Build 26300 |
 | success | loggedonuser | Poi-PC\Poi |
-| success | lastbootuptime | Uptime: 1 days, 16:38:13 |
+| success | lastbootuptime | Uptime: 1 days, 17:16:05 |
 
 **Pass: True**
 
