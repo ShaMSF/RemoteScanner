@@ -1,25 +1,26 @@
 # logicalfilesecurity
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.
 
 ## What it does
 
-Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.
+Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.
 
 ## Example
 
 ```xml
-<logicalfilesecurity name="Example" />
+<check name="Example logicalfilesecurity" type="logicalfilesecurity" filename="C:\Temp\example.txt" domain="CONTOSO" username="ExampleUser" mask="2032127" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=matching ACE and mask; failure=missing ACE; pass=True; see tests/LogicalFileSecurityCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 282
+- PowerShell dispatcher: checks\BasicChecks.ps1

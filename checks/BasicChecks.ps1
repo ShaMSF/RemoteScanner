@@ -441,6 +441,7 @@ function Invoke-BasicFileExistsCheck {
 . (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
 . (Join-Path $PSScriptRoot 'EnvironmentChecks.ps1')
 . (Join-Path $PSScriptRoot 'FileOperationChecks.ps1')
+. (Join-Path $PSScriptRoot 'SecurityChecks.ps1')
 . (Join-Path $PSScriptRoot 'FileContentChecks.ps1')
 . (Join-Path $PSScriptRoot 'CommandChecks.ps1')
 . (Join-Path $PSScriptRoot 'XmlQueryChecks.ps1')
@@ -1020,6 +1021,20 @@ function Invoke-RemoteScannerCheck {
             if (-not $minimum -and $Parameters.ContainsKey('minimum')) { $minimum = $Parameters['minimum'] }
             return Invoke-BasicReusableDiskCheck -Computer $Computer -Operation $Type `
                 -DriveLetter $drive -MinimumSize $minimum
+        }
+        'logicalfilesecurity' {
+            $fileName = $Parameters['filename']
+            if (-not $fileName -and $Parameters.ContainsKey('name')) { $fileName = $Parameters['name'] }
+            if (-not $fileName -and $Parameters.ContainsKey('path')) { $fileName = $Parameters['path'] }
+            if (-not $fileName -and $Parameters.ContainsKey('file')) { $fileName = $Parameters['file'] }
+            $domain = $Parameters['domain']
+            $userName = $Parameters['username']
+            if (-not $userName -and $Parameters.ContainsKey('user')) { $userName = $Parameters['user'] }
+            $mask = $Parameters['mask']
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicLogicalFileSecurityCheck -Computer $Computer -FileName $fileName `
+                -Domain $domain -UserName $userName -Mask $mask -SourceBase $sourceBase
         }
         'logicaldeviceerror' {
             return Invoke-BasicLogicalDeviceErrorCheck -Computer $Computer

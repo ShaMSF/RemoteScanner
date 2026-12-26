@@ -764,15 +764,15 @@
     {
       "type": "logicalfilesecurity",
       "file": "logicalfilesecurity.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
-      "example": "<logicalfilesecurity name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.",
+      "example": "<check name=\"Example logicalfilesecurity\" type=\"logicalfilesecurity\" filename=\"C:\\Temp\\example.txt\" domain=\"CONTOSO\" username=\"ExampleUser\" mask=\"2032127\" />",
       "legacy_lines": [
         282
       ],
-      "audit": "pending"
+      "audit": "success=matching ACE and mask; failure=missing ACE; pass=True; see tests/LogicalFileSecurityCheckTest.ps1"
     },
     {
       "type": "logicalsharesecurity",
