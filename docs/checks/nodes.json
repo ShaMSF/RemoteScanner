@@ -1792,15 +1792,15 @@
     {
       "type": "win32_ntlogevent",
       "file": "win32_ntlogevent.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "List reboot activity",
-      "example": "<win32_ntlogevent eventcode=\"6009\" daysago=\"45\" />",
+      "status": "PowerShell implemented",
+      "description": "PowerShell Get-WinEvent adaptation: returns success events for System entries matching an event code and days-ago window, with ISO timestamps; no matches emit no event.",
+      "example": "<check name=\"Example win32_ntlogevent\" type=\"win32_ntlogevent\" eventcode=\"7036\" daysago=\"1\" />",
       "legacy_lines": [
         448
       ],
-      "audit": "pending"
+      "audit": "success=real System event matches with field1/field2; no-match=empty; pass=True; see tests/Win32NtLogEventCheckTest.ps1"
     },
     {
       "type": "wmi",

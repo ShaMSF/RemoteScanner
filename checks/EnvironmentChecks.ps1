@@ -122,6 +122,53 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function Invoke-BasicWin32NtLogEventCheck {
+    param([string]$Computer, [string]$EventCode, [string]$DaysAgo)
+    $verification = 'win32_ntlogevent'
+    $code = [int]0
+    if ([string]::IsNullOrWhiteSpace($EventCode) -or -not [int]::TryParse($EventCode, [ref]$code)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name "EventCode=$EventCode" -Comment 'Could not query CacheInfo'
+    }
+    $days = [int]1
+    if (-not [int]::TryParse($DaysAgo, [ref]$days) -or $days -lt 0) { $days = 1 }
+    try { $startDate = [DateTime]::Today.AddDays(-$days) } catch { $startDate = [DateTime]::Today }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($EventCode, [DateTime]$StartDate)
+        try {
+            $events = @(Get-WinEvent -LogName System -FilterXPath "*[System[EventID=$EventCode]]" -ErrorAction Stop)
+            $matches = @()
+            foreach ($event in $events) {
+                if ($event.TimeCreated -ge $StartDate) {
+                    $matches += @{ TimeGenerated = $event.TimeCreated.ToString('o'); EventCode = [string]$event.Id }
+                }
+            }
+            return @{ QuerySucceeded = $true; Events = $matches }
+        } catch {
+            if ($_.Exception.Message -match 'No events were found') {
+                return @{ QuerySucceeded = $true; Events = @() }
+            }
+            return $null
+        }
+    } -ArgumentList @($code, $startDate)
+    if ($null -eq $nativeResult) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name 'Could not query CacheInfo' -Comment ''
+    }
+    $events = @()
+    $x = 0
+    foreach ($item in @($nativeResult.Events)) {
+        if (-not $item) { continue }
+        $variables = @{}
+        if ($x -eq 0) { $variables['field1'] = [string]$item.TimeGenerated }
+        elseif ($x -eq 1) { $variables['field2'] = [string]$item.TimeGenerated }
+        $events += New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name "EventCode=$EventCode" -Comment ([string]$item.TimeGenerated) -Variables $variables
+        $x++
+    }
+    return $events
+}
+
 function Invoke-BasicWmiObjectsDataHealthCheck {
     param([string]$Computer, [string]$Path)
     $verification = 'wmiobjectsdatahealth'
