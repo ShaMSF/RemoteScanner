@@ -13,7 +13,7 @@ Inverted process-running error check.
 ## Example
 
 ```xml
-<check name="Example processrunningerror" type="processrunningerror" name="Example" />
+<check name="Example processrunningerror" type="processrunningerror" />
 ```
 
 ## Success and failure

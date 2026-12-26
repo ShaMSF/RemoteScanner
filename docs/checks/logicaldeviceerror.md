@@ -13,7 +13,7 @@ Checks CIM logical devices for an Error status.
 ## Example
 
 ```xml
-<check name="Example logicaldeviceerror" type="logicaldeviceerror" name="Example" />
+<check name="Example logicaldeviceerror" type="logicaldeviceerror" />
 ```
 
 ## Success and failure

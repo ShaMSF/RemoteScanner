@@ -13,7 +13,7 @@ Inverted service start-mode error check.
 ## Example
 
 ```xml
-<check name="Example servicestartmodeerror" type="servicestartmodeerror" name="Example" />
+<check name="Example servicestartmodeerror" type="servicestartmodeerror" />
 ```
 
 ## Success and failure

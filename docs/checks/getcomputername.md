@@ -1,25 +1,26 @@
 # getcomputername
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.
 
 ## What it does
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.
 
 ## Example
 
 ```xml
-<getcomputername name="Example" />
+<check name="Example getcomputername" type="getcomputername" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=local computer caption; failure=invalid host; pass=True; see tests/GetComputerNameCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 460
+- PowerShell dispatcher: checks\BasicChecks.ps1

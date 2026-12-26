@@ -143,6 +143,7 @@ DESCRIPTIONS = {
     "fileshowstringaftermatch": "Finds a case-insensitive text match in a file and returns the text after it, preserving the legacy 10S01 success filter and no-match behavior.",
     "logicalfilesecurity": "Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.",
     "logicalsharesecurity": "Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.",
+    "getcomputername": "Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.",
 }
 
 EXAMPLES = {
@@ -231,6 +232,8 @@ def make_example(node_type, is_current):
             return f"<{example['tag']}{(' ' + attrs) if attrs else ''} />"
         attrs = " ".join(f'{key}="{esc(value)}"' for key, value in example.items())
         return f"<check {attrs} />"
+    if is_current and node_type not in EXAMPLES:
+        return f'<check name="Example {node_type}" type="{esc(node_type)}" />'
     extra = EXAMPLES.get(node_type, 'name="Example"')
     if is_current:
         return f'<check name="Example {node_type}" type="{esc(node_type)}" {extra} />'

@@ -13,7 +13,7 @@ Checks a Windows service start mode.
 ## Example
 
 ```xml
-<check name="Example servicestartmode" type="servicestartmode" name="Example" />
+<check name="Example servicestartmode" type="servicestartmode" />
 ```
 
 ## Success and failure

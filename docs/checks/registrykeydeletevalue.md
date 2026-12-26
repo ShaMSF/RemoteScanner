@@ -13,7 +13,7 @@ Deletes a registry value.
 ## Example
 
 ```xml
-<check name="Example registrykeydeletevalue" type="registrykeydeletevalue" name="Example" />
+<check name="Example registrykeydeletevalue" type="registrykeydeletevalue" />
 ```
 
 ## Success and failure

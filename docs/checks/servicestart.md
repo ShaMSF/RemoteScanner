@@ -13,7 +13,7 @@ Starts a Windows service.
 ## Example
 
 ```xml
-<check name="Example servicestart" type="servicestart" name="Example" />
+<check name="Example servicestart" type="servicestart" />
 ```
 
 ## Success and failure

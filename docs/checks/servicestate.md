@@ -13,7 +13,7 @@ Checks whether a Windows service is in the expected state.
 ## Example
 
 ```xml
-<check name="Example servicestate" type="servicestate" name="Example" />
+<check name="Example servicestate" type="servicestate" />
 ```
 
 ## Success and failure

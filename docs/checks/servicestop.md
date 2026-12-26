@@ -13,7 +13,7 @@ Stops a Windows service.
 ## Example
 
 ```xml
-<check name="Example servicestop" type="servicestop" name="Example" />
+<check name="Example servicestop" type="servicestop" />
 ```
 
 ## Success and failure

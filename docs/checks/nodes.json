@@ -599,7 +599,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Reads and compares a file version.",
-      "example": "<check name=\"Example fileversion\" type=\"fileversion\" name=\"Example\" />",
+      "example": "<check name=\"Example fileversion\" type=\"fileversion\" />",
       "legacy_lines": [
         152
       ],
@@ -647,15 +647,15 @@
     {
       "type": "getcomputername",
       "file": "getcomputername.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<getcomputername name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.",
+      "example": "<check name=\"Example getcomputername\" type=\"getcomputername\" />",
       "legacy_lines": [
         460
       ],
-      "audit": "pending"
+      "audit": "success=local computer caption; failure=invalid host; pass=True; see tests/GetComputerNameCheckTest.ps1"
     },
     {
       "type": "getdnsserversearchorder",
@@ -755,7 +755,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Checks CIM logical devices for an Error status.",
-      "example": "<check name=\"Example logicaldeviceerror\" type=\"logicaldeviceerror\" name=\"Example\" />",
+      "example": "<check name=\"Example logicaldeviceerror\" type=\"logicaldeviceerror\" />",
       "legacy_lines": [
         470
       ],
@@ -959,7 +959,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Kills a process by name or process ID.",
-      "example": "<check name=\"Example processkill\" type=\"processkill\" name=\"Example\" />",
+      "example": "<check name=\"Example processkill\" type=\"processkill\" />",
       "legacy_lines": [
         234
       ],
@@ -972,7 +972,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Checks whether a process is running.",
-      "example": "<check name=\"Example processrunning\" type=\"processrunning\" name=\"Example\" />",
+      "example": "<check name=\"Example processrunning\" type=\"processrunning\" />",
       "legacy_lines": [
         237
       ],
@@ -985,7 +985,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Inverted process-running error check.",
-      "example": "<check name=\"Example processrunningerror\" type=\"processrunningerror\" name=\"Example\" />",
+      "example": "<check name=\"Example processrunningerror\" type=\"processrunningerror\" />",
       "legacy_lines": [
         241
       ],
@@ -998,7 +998,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Runs a command through Sysinternals PsExec and checks its exit code.",
-      "example": "<check name=\"Example psexec\" type=\"psexec\" name=\"Example\" />",
+      "example": "<check name=\"Example psexec\" type=\"psexec\" />",
       "legacy_lines": [
         327
       ],
@@ -1076,7 +1076,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Deletes a registry value.",
-      "example": "<check name=\"Example registrykeydeletevalue\" type=\"registrykeydeletevalue\" name=\"Example\" />",
+      "example": "<check name=\"Example registrykeydeletevalue\" type=\"registrykeydeletevalue\" />",
       "legacy_lines": [
         404
       ],
@@ -1265,7 +1265,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Sets a Windows service start mode.",
-      "example": "<check name=\"Example servicesetstartmode\" type=\"servicesetstartmode\" name=\"Example\" />",
+      "example": "<check name=\"Example servicesetstartmode\" type=\"servicesetstartmode\" />",
       "legacy_lines": [
         218
       ],
@@ -1278,7 +1278,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Starts a Windows service.",
-      "example": "<check name=\"Example servicestart\" type=\"servicestart\" name=\"Example\" />",
+      "example": "<check name=\"Example servicestart\" type=\"servicestart\" />",
       "legacy_lines": [
         207
       ],
@@ -1291,7 +1291,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Checks a Windows service start mode.",
-      "example": "<check name=\"Example servicestartmode\" type=\"servicestartmode\" name=\"Example\" />",
+      "example": "<check name=\"Example servicestartmode\" type=\"servicestartmode\" />",
       "legacy_lines": [
         210
       ],
@@ -1304,7 +1304,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Inverted service start-mode error check.",
-      "example": "<check name=\"Example servicestartmodeerror\" type=\"servicestartmodeerror\" name=\"Example\" />",
+      "example": "<check name=\"Example servicestartmodeerror\" type=\"servicestartmodeerror\" />",
       "legacy_lines": [
         214
       ],
@@ -1317,7 +1317,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Checks whether a Windows service is in the expected state.",
-      "example": "<check name=\"Example servicestate\" type=\"servicestate\" name=\"Example\" />",
+      "example": "<check name=\"Example servicestate\" type=\"servicestate\" />",
       "legacy_lines": [
         198
       ],
@@ -1330,7 +1330,7 @@
       "legacy": true,
       "status": "PowerShell implemented",
       "description": "Stops a Windows service.",
-      "example": "<check name=\"Example servicestop\" type=\"servicestop\" name=\"Example\" />",
+      "example": "<check name=\"Example servicestop\" type=\"servicestop\" />",
       "legacy_lines": [
         204
       ],

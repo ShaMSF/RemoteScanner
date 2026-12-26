@@ -357,6 +357,27 @@ function Invoke-BasicComputerInfoCheck {
         -Name $csName -Comment $comment -Variables @{ field2 = $comment }
 }
 
+function Invoke-BasicGetComputerNameCheck {
+    param([string]$Computer)
+    $processor = {
+        param($items)
+        $cs = $items | Select-Object -First 1
+        if (-not $cs) { return $null }
+        $caption = [string]$cs.Caption
+        if ([string]::IsNullOrWhiteSpace($caption)) { $caption = [string]$cs.Name }
+        if ([string]::IsNullOrWhiteSpace($caption)) { return $null }
+        return @{ Caption = $caption }
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'Win32_ComputerSystem' -Processor $processor
+    $caption = if ($result) { [string]$result.Caption } else { '' }
+    if (-not [string]::IsNullOrWhiteSpace($caption)) {
+        return New-BasicCheckEvent -Result 'success' -Verification 'getcomputername' `
+            -Name $caption -Comment $caption -Variables @{ field2 = $caption }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification 'getcomputername' `
+        -Name '' -Comment 'Unable to retrieve'
+}
+
 function Invoke-BasicDiskCheck {
     param([string]$Computer)
     $processor = {
@@ -525,6 +546,7 @@ function Invoke-RemoteScannerCheck {
         'loggedonuser' { return Invoke-BasicLoggedOnUserCheck -Computer $Computer }
         'uptime'       { return Invoke-BasicUptimeCheck -Computer $Computer }
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
+        'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }
         'fileexists'   { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }
         'folderexists' { return Invoke-BasicFileExistsCheck -Computer $Computer -Path $Parameters['path'] -CheckType $Type }

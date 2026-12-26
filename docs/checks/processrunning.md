@@ -13,7 +13,7 @@ Checks whether a process is running.
 ## Example
 
 ```xml
-<check name="Example processrunning" type="processrunning" name="Example" />
+<check name="Example processrunning" type="processrunning" />
 ```
 
 ## Success and failure

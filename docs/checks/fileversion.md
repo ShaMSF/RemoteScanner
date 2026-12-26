@@ -13,7 +13,7 @@ Reads and compares a file version.
 ## Example
 
 ```xml
-<check name="Example fileversion" type="fileversion" name="Example" />
+<check name="Example fileversion" type="fileversion" />
 ```
 
 ## Success and failure

@@ -81,6 +81,7 @@ function Record-AuditPair {
 $nodesPath = Join-Path $PSScriptRoot '..\docs\checks\nodes.json'
 $nodesDocument = Get-Content -LiteralPath $nodesPath -Raw | ConvertFrom-Json
 $currentTypes = @($nodesDocument.nodes | Where-Object { $_.current -and $_.type -notin @('all', 'multistep') } | ForEach-Object { [string]$_.type })
+$dedicatedPortTypes = @($nodesDocument.nodes | Where-Object { $_.current -and $_.audit -like '*tests/*' } | ForEach-Object { [string]$_.type })
 $root = Join-Path $env:TEMP "NodeAudit_$([guid]::NewGuid().ToString('N'))"
 $null = New-Item -ItemType Directory -Path $root -Force
 $existingFile = Join-Path $root 'existing.txt'
@@ -319,8 +320,8 @@ try {
             $failureParameters = @{ time = '-1' }
         } elseif ($type -eq 'quit') {
             $failureExpected = 'na'
-        } elseif (@('appendtexttolocalfile', 'oldfiles', 'deleteoldfiles', 'fileshowstringaftermatch', 'logicalfilesecurity', 'logicalsharesecurity') -contains $type) {
-            # Each ported node has its own success/failure test; keep the reusable audit focused on its original pairs.
+        } elseif ($dedicatedPortTypes -contains $type) {
+            # Dedicated port tests own these nodes' success/failure evidence.
             $skip = $true
         } else {
             Write-Host "No specific audit case for $type; using local/invalid-host defaults"

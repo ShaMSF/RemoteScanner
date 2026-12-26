@@ -13,7 +13,7 @@ Kills a process by name or process ID.
 ## Example
 
 ```xml
-<check name="Example processkill" type="processkill" name="Example" />
+<check name="Example processkill" type="processkill" />
 ```
 
 ## Success and failure

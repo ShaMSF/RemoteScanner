@@ -13,7 +13,7 @@ Runs a command through Sysinternals PsExec and checks its exit code.
 ## Example
 
 ```xml
-<check name="Example psexec" type="psexec" name="Example" />
+<check name="Example psexec" type="psexec" />
 ```
 
 ## Success and failure
