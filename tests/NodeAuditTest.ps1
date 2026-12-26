@@ -319,6 +319,9 @@ try {
             $failureParameters = @{ time = '-1' }
         } elseif ($type -eq 'quit') {
             $failureExpected = 'na'
+        } elseif (@('appendtexttolocalfile', 'oldfiles', 'deleteoldfiles', 'fileshowstringaftermatch', 'logicalfilesecurity', 'logicalsharesecurity') -contains $type) {
+            # Each ported node has its own success/failure test; keep the reusable audit focused on its original pairs.
+            $skip = $true
         } else {
             Write-Host "No specific audit case for $type; using local/invalid-host defaults"
         }
