@@ -15,7 +15,7 @@ function Split-RemoteScannerRegistryPath {
     $normalized = $KeyPath.Trim()
     $separator = $normalized.IndexOf('\')
     if ($separator -gt 0) {
-        $hiveName = $normalized.Substring(0, $separator).ToUpperInvariant()
+        $hiveName = $normalized.Substring(0, $separator).ToUpperInvariant().TrimEnd(':')
         if ($hives.ContainsKey($hiveName)) {
             $subKey = $normalized.Substring($separator + 1)
             return @{
@@ -53,6 +53,9 @@ function Invoke-BasicRegistryValueCheck {
             $key = Get-Item -LiteralPath $NativePath -ErrorAction Stop
             $value = $key.GetValue($ValueName)
             if ($null -eq $value) { return 'NOTFOUND' }
+            if ($value -is [byte[]]) {
+                return ($value | ForEach-Object { $_.ToString('X2') }) -join ''
+            }
             return [string]$value
         } catch {
             return 'NOTFOUND'
@@ -108,4 +111,115 @@ function Invoke-BasicRegistryValueCheck {
     }
     return New-BasicCheckEvent -Result 'success' -Verification 'registrykeyvalue' `
         -Name $eventName -Comment "Value: $actual" -Variables @{ registryvalue = $actual }
+}
+
+
+function Invoke-BasicRegistrySetValueCheck {
+    param([string]$Computer, [string]$KeyPath, [string]$ValueName, [string]$Value, [string]$KeyType = 'REG_SZ')
+    $verification = 'registrykeyvalueset'
+    if ([string]::IsNullOrWhiteSpace($KeyPath) -or [string]::IsNullOrWhiteSpace($ValueName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Missing registry key path or value name'
+    }
+    $parsed = Split-RemoteScannerRegistryPath -KeyPath $KeyPath
+    if ($null -eq $parsed) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Invalid registry key path'
+    }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($NativePath, $ValueName, $Value, $KeyType)
+        try {
+            $type = switch ($KeyType.ToUpperInvariant()) {
+                'REG_DWORD' { 'DWord' }
+                'REG_QWORD' { 'QWord' }
+                'REG_BINARY' { 'Binary' }
+                'REG_EXPAND_SZ' { 'ExpandString' }
+                'REG_MULTI_SZ' { 'MultiString' }
+                default { 'String' }
+            }
+            $valueObject = [string]$Value
+            if ($type -eq 'DWord') { $valueObject = [uint32]$Value }
+            if ($type -eq 'QWord') { $valueObject = [uint64]$Value }
+            if ($type -eq 'Binary') {
+                $hex = ([string]$Value).Replace(' ', '')
+                if ($hex.Length % 2 -ne 0) { throw 'Binary registry value must contain an even number of hex digits' }
+                $bytes = [byte[]]::new($hex.Length / 2)
+                for ($i = 0; $i -lt $bytes.Length; $i++) { $bytes[$i] = [Convert]::ToByte($hex.Substring($i * 2, 2), 16) }
+                $valueObject = $bytes
+            }
+            if ($type -eq 'MultiString') { $valueObject = [string[]]([string]$Value -split '\r?\n') }
+            Set-ItemProperty -LiteralPath $NativePath -Name $ValueName -Value $valueObject -Type $type -Force -ErrorAction Stop
+            return 'SUCCESS'
+        } catch { return "ERROR: $($_.Exception.Message)" }
+    } -ArgumentList @($parsed.NativePath, $ValueName, $Value, $KeyType)
+    if ($nativeResult -eq 'SUCCESS') {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName set"
+    }
+    if ($nativeResult -like 'ERROR:*') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment $nativeResult
+    }
+    if ($KeyType.ToUpperInvariant() -ne 'REG_SZ') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'CIM fallback currently supports REG_SZ writes only'
+    }
+    $session = New-CimSession -ComputerName $Computer -ErrorAction SilentlyContinue
+    if (-not $session) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
+    try {
+        $provider = Get-CimInstance -ClassName StdRegProv -Namespace root\default -CimSession $session -ErrorAction Stop
+        $result = Invoke-CimMethod -InputObject $provider -MethodName 'SetStringValue' -Arguments @{
+            hDefKey = [int]$parsed.Hive
+            sSubKeyName = $parsed.SubKey
+            sValueName = $ValueName
+            sValue = $Value
+        } -ErrorAction Stop
+        if ([int]$result.ReturnValue -eq 0) {
+            return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName set"
+        }
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "SetStringValue returned $($result.ReturnValue)"
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "Registry write failed: $($_.Exception.Message)"
+    } finally { Remove-CimSession $session -ErrorAction SilentlyContinue }
+}
+
+function Invoke-BasicRegistryDeleteValueCheck {
+    param([string]$Computer, [string]$KeyPath, [string]$ValueName)
+    $verification = 'registrykeydeletevalue'
+    if ([string]::IsNullOrWhiteSpace($KeyPath) -or [string]::IsNullOrWhiteSpace($ValueName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Missing registry key path or value name'
+    }
+    $parsed = Split-RemoteScannerRegistryPath -KeyPath $KeyPath
+    if ($null -eq $parsed) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Invalid registry key path'
+    }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($NativePath, $ValueName)
+        try {
+            $property = Get-ItemProperty -LiteralPath $NativePath -Name $ValueName -ErrorAction SilentlyContinue
+            if ($null -eq $property) { return 'NOTFOUND' }
+            Remove-ItemProperty -LiteralPath $NativePath -Name $ValueName -Force -ErrorAction Stop
+            return 'SUCCESS'
+        } catch { return "ERROR: $($_.Exception.Message)" }
+    } -ArgumentList @($parsed.NativePath, $ValueName)
+    if ($nativeResult -eq 'SUCCESS') {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName deleted"
+    }
+    if ($nativeResult -eq 'NOTFOUND') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Registry value does not exist'
+    }
+    if ($nativeResult -like 'ERROR:*') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment $nativeResult
+    }
+    $session = New-CimSession -ComputerName $Computer -ErrorAction SilentlyContinue
+    if (-not $session) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
+    try {
+        $provider = Get-CimInstance -ClassName StdRegProv -Namespace root\default -CimSession $session -ErrorAction Stop
+        $result = Invoke-CimMethod -InputObject $provider -MethodName 'DeleteValue' -Arguments @{
+            hDefKey = [int]$parsed.Hive
+            sSubKeyName = $parsed.SubKey
+            sValueName = $ValueName
+        } -ErrorAction Stop
+        if ([int]$result.ReturnValue -eq 0) {
+            return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName deleted"
+        }
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "DeleteValue returned $($result.ReturnValue)"
+    } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "Registry delete failed: $($_.Exception.Message)"
+    } finally { Remove-CimSession $session -ErrorAction SilentlyContinue }
 }

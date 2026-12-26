@@ -132,3 +132,87 @@ function Invoke-BasicServiceCheck {
     return New-BasicCheckEvent -Result $result -Verification $verification `
         -Name $serviceName -Comment $comment -Variables $variables
 }
+
+
+function Invoke-BasicServiceActionCheck {
+    param([string]$Computer, [string]$ServiceName, [string]$Action, [string]$StartMode)
+    $action = $Action.ToLowerInvariant()
+    $verification = switch ($action) {
+        'start' { 'servicestart' }
+        'stop' { 'servicestop' }
+        'setstartmode' { 'servicesetstartmode' }
+        default { $action }
+    }
+    if ([string]::IsNullOrWhiteSpace($ServiceName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $ServiceName -Comment 'Missing service name parameter'
+    }
+    $serviceName = $ServiceName.Trim()
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Name, $Action, $StartMode)
+        try {
+            $service = Get-Service -Name $Name -ErrorAction Stop
+            switch ($Action) {
+                'start' {
+                    if ($service.Status -ne 'Running') {
+                        $service.Start()
+                        [void]$service.WaitForStatus('Running', '00:00:15')
+                    }
+                    return [string]$service.Status
+                }
+                'stop' {
+                    if ($service.Status -ne 'Stopped') {
+                        $service.Stop()
+                        [void]$service.WaitForStatus('Stopped', '00:00:15')
+                    }
+                    return [string]$service.Status
+                }
+                'setstartmode' {
+                    $escapedName = $Name.Replace("'", "''")
+                    $cimService = Get-CimInstance Win32_Service -Filter "Name='$escapedName'" -ErrorAction Stop
+                    $result = Invoke-CimMethod -InputObject $cimService -MethodName ChangeStartMode `
+                        -Arguments @{ StartMode = $StartMode } -ErrorAction Stop
+                    return [string]$result.ReturnValue
+                }
+            }
+        } catch { return "ERROR: $($_.Exception.Message)" }
+    } -ArgumentList @($serviceName, $action, $StartMode)
+
+    if ($null -ne $nativeResult) {
+        if ($nativeResult -like 'ERROR:*') {
+            return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+                -Name $serviceName -Comment $nativeResult
+        }
+        if ($action -eq 'setstartmode') {
+            if ([int]$nativeResult -eq 0) {
+                return New-BasicCheckEvent -Result 'success' -Verification $verification `
+                    -Name $serviceName -Comment "Start mode set to $StartMode"
+            }
+            return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+                -Name $serviceName -Comment "ChangeStartMode returned $nativeResult"
+        }
+        $actualState = ConvertTo-RemoteScannerServiceState -Value $nativeResult
+        $expectedState = if ($action -eq 'start') { 'running' } else { 'stopped' }
+        if ($actualState -eq $expectedState) {
+            return New-BasicCheckEvent -Result 'success' -Verification $verification `
+                -Name $serviceName -Comment "Service state: $nativeResult"
+        }
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $serviceName -Comment "Service action could not be completed: $nativeResult"
+    }
+
+    $escapedName = $serviceName.Replace("'", "''")
+    $processor = {
+        param($items)
+        if (@($items).Count -eq 0) { return 'NOTFOUND' }
+        return 'FOUND'
+    }
+    $found = Invoke-RemoteQuery -Computer $Computer -ClassName Win32_Service `
+        -Filter "Name='$escapedName'" -Processor $processor
+    if ($found -eq 'NOTFOUND') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $serviceName -Comment 'Service does not exist'
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+        -Name $serviceName -Comment 'Service action could not be completed'
+}

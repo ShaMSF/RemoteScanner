@@ -440,6 +440,70 @@ function Invoke-BasicFileExistsCheck {
 . (Join-Path $PSScriptRoot 'ServiceChecks.ps1')
 . (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
 
+function Invoke-BasicFileVersionCheck {
+    param([string]$Computer, [string]$Path, [string]$ExpectedVersion)
+    $verification = 'fileversion'
+    if ([string]::IsNullOrWhiteSpace($Path)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $Path -Comment 'Missing file path parameter'
+    }
+
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Path)
+        if (-not (Test-Path -LiteralPath $Path -PathType Leaf -ErrorAction SilentlyContinue)) { return 'NOTFOUND' }
+        try {
+            $info = [System.Diagnostics.FileVersionInfo]::GetVersionInfo($Path)
+            $version = [string]$info.FileVersion
+            if ([string]::IsNullOrWhiteSpace($version)) { $version = [string]$info.ProductVersion }
+            return $version
+        } catch { return $null }
+    } -ArgumentList @($Path)
+
+    $actual = $null
+    if ($nativeResult -and $nativeResult -ne 'NOTFOUND') { $actual = [string]$nativeResult }
+    if ($null -eq $actual) {
+        $escapedPath = $Path.Replace('\', '\\').Replace("'", "\'")
+        $filter = "Name='$escapedPath'"
+        $processor = {
+            param($items)
+            if (@($items).Count -eq 0) { return 'NOTFOUND' }
+            $item = @($items)[0]
+            $version = [string]$item.Version
+            if ([string]::IsNullOrWhiteSpace($version)) { $version = [string]$item.ProductVersion }
+            return $version
+        }
+        $actual = Invoke-RemoteQuery -Computer $Computer -ClassName CIM_DataFile `
+            -Filter $filter -Processor $processor
+    }
+    if ($null -eq $actual -or $actual -eq 'NOTFOUND' -or [string]::IsNullOrWhiteSpace($actual)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $Path -Comment 'File does not exist or version could not be read'
+    }
+
+    $variables = @{ field1 = $actual }
+    if ($ExpectedVersion -and $actual.ToUpperInvariant() -ne $ExpectedVersion.ToUpperInvariant()) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $Path -Comment "Expecting: $ExpectedVersion Actual: $actual" -Variables $variables
+    }
+    return New-BasicCheckEvent -Result 'success' -Verification $verification `
+        -Name $Path -Comment "Version: $actual" -Variables $variables
+}
+
+function Resolve-RemoteScannerRegistryParameters {
+    param([hashtable]$Parameters)
+    $keyPath = $Parameters['keypath']
+    if (-not $keyPath -and $Parameters.ContainsKey('path')) { $keyPath = $Parameters['path'] }
+    if (-not $keyPath -and $Parameters.ContainsKey('key')) { $keyPath = $Parameters['key'] }
+    $valueName = $Parameters['valuename']
+    if (-not $valueName -and $keyPath -and $Parameters.ContainsKey('value')) { $valueName = $Parameters['value'] }
+    $fullPath = $Parameters['name']
+    if ($fullPath -and $fullPath -match '^(.*)\\([^\\]+)$') {
+        if (-not $keyPath) { $keyPath = $Matches[1] }
+        if (-not $valueName) { $valueName = $Matches[2] }
+    }
+    return @{ KeyPath = $keyPath; ValueName = $valueName }
+}
+
 function Invoke-RemoteScannerCheck {
     param(
         [Parameter(Mandatory = $true)][string]$Computer,
@@ -467,9 +531,28 @@ function Invoke-RemoteScannerCheck {
             return Invoke-BasicPsExecCheck -Computer $Computer -Command $command `
                 -Arguments $arguments -TimeoutSeconds $timeout
         }
+        'servicestart' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
+            return Invoke-BasicServiceActionCheck -Computer $Computer -ServiceName $serviceName -Action 'start'
+        }
+        'servicestop' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
+            return Invoke-BasicServiceActionCheck -Computer $Computer -ServiceName $serviceName -Action 'stop'
+        }
+        'servicesetstartmode' {
+            $serviceName = $Parameters['service']
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
+            $startMode = $Parameters['startmode']
+            if (-not $startMode -and $Parameters.ContainsKey('expectedstartmode')) { $startMode = $Parameters['expectedstartmode'] }
+            return Invoke-BasicServiceActionCheck -Computer $Computer -ServiceName $serviceName `
+                -Action 'setstartmode' -StartMode $startMode
+        }
         'servicestate' {
             $serviceName = $Parameters['service']
             if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
             $expectedState = $Parameters['state']
             if (-not $expectedState -and $Parameters.ContainsKey('expectedstate')) { $expectedState = $Parameters['expectedstate'] }
             return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
@@ -478,6 +561,7 @@ function Invoke-RemoteScannerCheck {
         'servicestartmode' {
             $serviceName = $Parameters['service']
             if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
             $expectedStartMode = $Parameters['startmode']
             if (-not $expectedStartMode -and $Parameters.ContainsKey('expectedstartmode')) { $expectedStartMode = $Parameters['expectedstartmode'] }
             return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
@@ -486,10 +570,18 @@ function Invoke-RemoteScannerCheck {
         'servicestartmodeerror' {
             $serviceName = $Parameters['service']
             if (-not $serviceName -and $Parameters.ContainsKey('servicename')) { $serviceName = $Parameters['servicename'] }
+            if (-not $serviceName -and $Parameters.ContainsKey('name')) { $serviceName = $Parameters['name'] }
             $expectedStartMode = $Parameters['startmode']
             if (-not $expectedStartMode -and $Parameters.ContainsKey('expectedstartmode')) { $expectedStartMode = $Parameters['expectedstartmode'] }
             return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
                 -ExpectedStartMode $expectedStartMode -CheckType $Type
+        }
+        'processkill' {
+            $processName = $Parameters['process']
+            if (-not $processName -and $Parameters.ContainsKey('name')) { $processName = $Parameters['name'] }
+            $processId = 0
+            if ($Parameters['processid']) { $processId = [int]$Parameters['processid'] }
+            return Invoke-BasicProcessKillCheck -Computer $Computer -ProcessName $processName -ProcessId $processId
         }
         'processrunning' {
             $processName = $Parameters['process']
@@ -501,14 +593,36 @@ function Invoke-RemoteScannerCheck {
             if (-not $processName -and $Parameters.ContainsKey('processname')) { $processName = $Parameters['processname'] }
             return Invoke-BasicProcessCheck -Computer $Computer -ProcessName $processName -Invert
         }
+        'registrykeyvalueset' {
+            $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
+            $value = $Parameters['keyvalue']
+            if (-not $value -and $Parameters.ContainsKey('value')) { $value = $Parameters['value'] }
+            if (-not $value -and $Parameters.ContainsKey('expected')) { $value = $Parameters['expected'] }
+            $keyType = $Parameters['keytype']
+            if (-not $keyType) { $keyType = 'REG_SZ' }
+            return Invoke-BasicRegistrySetValueCheck -Computer $Computer -KeyPath $resolved.KeyPath `
+                -ValueName $resolved.ValueName -Value $value -KeyType $keyType
+        }
+        'registrykeydeletevalue' {
+            $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
+            return Invoke-BasicRegistryDeleteValueCheck -Computer $Computer `
+                -KeyPath $resolved.KeyPath -ValueName $resolved.ValueName
+        }
         'registrykeyvalue' {
+            $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
             $expected = $Parameters['expected']
             if (-not $expected -and $Parameters.ContainsKey('keyvalue')) { $expected = $Parameters['keyvalue'] }
             $keyType = $Parameters['keytype']
             if (-not $keyType) { $keyType = 'REG_SZ' }
-            return Invoke-BasicRegistryValueCheck -Computer $Computer `
-                -KeyPath $Parameters['key'] -ValueName $Parameters['value'] `
-                -Expected $expected -KeyType $keyType
+            return Invoke-BasicRegistryValueCheck -Computer $Computer -KeyPath $resolved.KeyPath `
+                -ValueName $resolved.ValueName -Expected $expected -KeyType $keyType
+        }
+        'fileversion' {
+            $path = $Parameters['path']
+            if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }
+            $expected = $Parameters['version']
+            if (-not $expected -and $Parameters.ContainsKey('expected')) { $expected = $Parameters['expected'] }
+            return Invoke-BasicFileVersionCheck -Computer $Computer -Path $path -ExpectedVersion $expected
         }
         default {
             return New-BasicCheckEvent -Result 'failure' -Verification $Type `

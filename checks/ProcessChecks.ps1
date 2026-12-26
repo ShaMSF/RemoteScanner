@@ -50,3 +50,56 @@ function Invoke-BasicProcessCheck {
     return New-BasicCheckEvent -Result 'failure' -Verification $verification `
         -Name $processName -Comment 'Process is not running or could not be queried'
 }
+
+
+function Invoke-BasicProcessKillCheck {
+    param([string]$Computer, [string]$ProcessName, [int]$ProcessId)
+    $verification = 'processkill'
+    if ([string]::IsNullOrWhiteSpace($ProcessName) -and $ProcessId -le 0) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $ProcessName -Comment 'Missing process name or id parameter'
+    }
+    $name = $ProcessName.Trim() -replace '\.exe$', ''
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Name, $Id)
+        try {
+            $process = $null
+            if ($Id -gt 0) { $process = Get-Process -Id $Id -ErrorAction SilentlyContinue }
+            else { $process = Get-Process -Name $Name -ErrorAction SilentlyContinue }
+            if (-not $process) { return 'NOTRUNNING' }
+            $names = @()
+            foreach ($item in @($process)) {
+                $names += $item.ProcessName
+                [void]$item.Kill()
+                [void]$item.WaitForExit(5000)
+            }
+            return $names -join ','
+        } catch { return $null }
+    } -ArgumentList @($name, $ProcessId)
+
+    if ($null -ne $nativeResult -and $nativeResult -ne 'NOTRUNNING') {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name $ProcessName -Comment "Killed process: $nativeResult"
+    }
+    if ($nativeResult -eq 'NOTRUNNING') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $ProcessName -Comment 'Process is not running'
+    }
+
+    $filterName = $ProcessName
+    if ($filterName -notmatch '\.[a-z0-9]+$') { $filterName += '.exe' }
+    $escapedName = $filterName.Replace("'", "''")
+    $processor = {
+        param($items)
+        if (@($items).Count -eq 0) { return 'NOTRUNNING' }
+        return 'RUNNING'
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName Win32_Process `
+        -Filter "Name='$escapedName'" -Processor $processor
+    if ($result -eq 'NOTRUNNING') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $ProcessName -Comment 'Process is not running'
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+        -Name $ProcessName -Comment 'Process is running but could not be killed'
+}

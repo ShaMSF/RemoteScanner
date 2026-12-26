@@ -5,5 +5,7 @@
 - [x] Convert process running checks (`processrunning`, `processrunningerror`) with `process` parameters.
 - [x] Convert service state/start-mode checks (`servicestate`, `servicestartmode`, `servicestartmodeerror`) with `service`, `state`, and `startmode` parameters.
 - [x] Download Sysinternals PsExec into `tools/PsExec` and add a basic `psexec` check (`command`, optional `arguments`, `timeout`). The downloaded executable reports v2.43; remote `hostname` returned exit code 0.
-- [ ] Add file-version, process-kill, service-start/stop, and advanced registry-type checks.
+- [x] Rewrite the first HTA/VBS check batch: file-version, process-kill by name/ID, service start/stop/start-mode, and registry set/delete for REG_SZ, REG_DWORD, and REG_BINARY. Real tests are in `tests/FileVersionCheckTest.ps1`, `ProcessKillCheckTest.ps1`, `ServiceActionCheckTest.ps1`, `RegistryWriteCheckTest.ps1`, `RegistryAdvancedWriteCheckTest.ps1`, and `NewChecksDispatcherTest.ps1`.
+- [ ] Consider JSON instead of XML for config/data. Current audit: 10 PowerShell files and 57 XML DOM/XPath call sites use XML; multi-step parameters already use JSON. Keep XML for now; JSON config only is the next option.
 - [x] Implement configurable host scan concurrency. **Preferences → Concurrency...** defaults to 1; values greater than 1 process up to that many hosts per batch using worker jobs and temporary XML copies.
+- [ ] Re-review `RemoteScanner_Old\scan.hta` and `scanner.vbs` (not the intermediate Python implementation) for more reusable checks. First batch is done; next candidates: file contents, copy/delete folder/file, run/readstdout, environment variables, shares, and `xml_querynode`. SMS/AD-specific checks remain later.
