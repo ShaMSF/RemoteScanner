@@ -607,6 +607,12 @@ function Invoke-RemoteScannerCheck {
             return Invoke-BasicServiceCheck -Computer $Computer -ServiceName $serviceName `
                 -ExpectedStartMode $expectedStartMode -CheckType $Type
         }
+        'createprocess' {
+            $processName = $Parameters['name']
+            if (-not $processName -and $Parameters.ContainsKey('command')) { $processName = $Parameters['command'] }
+            if (-not $processName -and $Parameters.ContainsKey('process')) { $processName = $Parameters['process'] }
+            return Invoke-BasicCreateProcessCheck -Computer $Computer -Name $processName
+        }
         'processkill' {
             $processName = $Parameters['process']
             if (-not $processName -and $Parameters.ContainsKey('name')) { $processName = $Parameters['name'] }

@@ -144,6 +144,7 @@ DESCRIPTIONS = {
     "logicalfilesecurity": "Checks a file's DACL for a matching domain/user ACE and access mask using Win32_LogicalFileSecuritySetting.",
     "logicalsharesecurity": "Checks a share's DACL for a matching domain/user ACE and access mask using Win32_LogicalShareSecuritySetting.",
     "getcomputername": "Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.",
+    "createprocess": "Creates a hidden process on the target computer and returns the new process ID on success.",
 }
 
 EXAMPLES = {
@@ -196,6 +197,7 @@ EXAMPLES = {
     "fileshowstringaftermatch": 'filename="C:\\Temp\\example.log" searchstring="needle"',
     "logicalfilesecurity": 'filename="C:\\Temp\\example.txt" domain="CONTOSO" username="ExampleUser" mask="2032127"',
     "logicalsharesecurity": 'sharename="C$" domain="CONTOSO" username="ExampleUser" mask="2032127"',
+    "createprocess": 'command="cmd.exe /c echo hello"',
 }
 
 

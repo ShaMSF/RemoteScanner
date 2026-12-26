@@ -103,3 +103,37 @@ function Invoke-BasicProcessKillCheck {
     return New-BasicCheckEvent -Result 'failure' -Verification $verification `
         -Name $ProcessName -Comment 'Process is running but could not be killed'
 }
+
+function Invoke-BasicCreateProcessCheck {
+    param([string]$Computer, [string]$Name)
+    $verification = 'createprocess'
+    if ([string]::IsNullOrWhiteSpace($Name)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Name -Comment 'Missing process name parameter'
+    }
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($CommandLine)
+        try {
+            $parts = $CommandLine -split '\s+', 2
+            $executable = $parts[0].Trim().Trim('"')
+            if ([string]::IsNullOrWhiteSpace($executable)) { return @{ Success = $false; Error = 'Missing executable' } }
+            $arguments = if ($parts.Count -gt 1) { $parts[1] } else { '' }
+            if ([string]::IsNullOrWhiteSpace($arguments)) {
+                $process = Start-Process -FilePath $executable -WindowStyle Hidden -PassThru -ErrorAction Stop
+            }
+            else {
+                $process = Start-Process -FilePath $executable -ArgumentList $arguments -WindowStyle Hidden -PassThru -ErrorAction Stop
+            }
+            return @{ Success = $true; ProcessId = [int]$process.Id }
+        } catch {
+            return @{ Success = $false; Error = $_.Exception.Message }
+        }
+    } -ArgumentList @($Name)
+
+    if ($nativeResult -and $nativeResult.Success) {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Name `
+            -Comment "Created process ID $($nativeResult.ProcessId)"
+    }
+    $errorText = if ($nativeResult -and $nativeResult.Error) { [string]$nativeResult.Error } else { 'Failed to create process' }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Name `
+        -Comment "Failed to create process - $errorText"
+}

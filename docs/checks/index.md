@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**70 PowerShell/orchestration nodes; 73 deferred legacy nodes.**
+**71 PowerShell/orchestration nodes; 72 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -16,6 +16,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `copyfile` | PowerShell implemented | [`copyfile.md`](copyfile.md) |
 | `copyfolder` | PowerShell implemented | [`copyfolder.md`](copyfolder.md) |
 | `createfolder` | PowerShell implemented | [`createfolder.md`](createfolder.md) |
+| `createprocess` | PowerShell implemented | [`createprocess.md`](createprocess.md) |
 | `deletefile` | PowerShell implemented | [`deletefile.md`](deletefile.md) |
 | `deletefolder` | PowerShell implemented | [`deletefolder.md`](deletefolder.md) |
 | `deleteoldfiles` | PowerShell implemented | [`deleteoldfiles.md`](deleteoldfiles.md) |
@@ -99,7 +100,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `bluetooth` | Deferred legacy VBS node | [`bluetooth.md`](bluetooth.md) |
 | `computerismemberofglobalgroup` | Deferred legacy VBS node | [`computerismemberofglobalgroup.md`](computerismemberofglobalgroup.md) |
 | `connecttowmi` | Deferred legacy VBS node | [`connecttowmi.md`](connecttowmi.md) |
-| `createprocess` | Deferred legacy VBS node | [`createprocess.md`](createprocess.md) |
 | `databaseconnection` | Deferred legacy VBS node | [`databaseconnection.md`](databaseconnection.md) |
 | `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `dhcpsettings` | Deferred legacy VBS node | [`dhcpsettings.md`](dhcpsettings.md) |

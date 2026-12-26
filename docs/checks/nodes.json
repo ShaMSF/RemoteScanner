@@ -259,15 +259,15 @@
     {
       "type": "createprocess",
       "file": "createprocess.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Create a process on the remote computer through WMI",
-      "example": "<createprocess name=\"cmd.exe /c echo HelloFromPython\" />",
+      "status": "PowerShell implemented",
+      "description": "Creates a hidden process on the target computer and returns the new process ID on success.",
+      "example": "<check name=\"Example createprocess\" type=\"createprocess\" command=\"cmd.exe /c echo hello\" />",
       "legacy_lines": [
         231
       ],
-      "audit": "pending"
+      "audit": "success=created process ID; failure=invalid command; pass=True; see tests/CreateProcessCheckTest.ps1"
     },
     {
       "type": "databaseconnection",
