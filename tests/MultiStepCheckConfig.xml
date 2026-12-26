@@ -2,12 +2,14 @@
 <scanner>
   <groups>
     <group name="Reusable Tests" description="Reusable checks and multi-step tests">
+      <check name="Ping" type="ping" description="Reusable ping check" />
+      <check name="CIM/WMI Connection" type="wmi" description="Reusable authentication check" />
       <check name="Reusable File Windows" type="fileexists" path="C:\Windows\System32\notepad.exe" description="Reusable file existence check" />
       <check name="Reusable Registry Product" type="registrykeyvalue" key="SOFTWARE\Microsoft\Windows NT\CurrentVersion" value="ProductName" keytype="REG_SZ" description="Reusable registry value check" />
       <check name="Multi Local Success" type="multistep" description="Ping, auth, reusable file, reusable registry">
         <steps>
-          <step type="ping" />
-          <step type="wmi" />
+          <step ref="Ping" />
+          <step ref="CIM/WMI Connection" />
           <step ref="Reusable File Windows" />
           <step ref="Reusable Registry Product" />
         </steps>

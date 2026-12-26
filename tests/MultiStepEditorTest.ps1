@@ -37,9 +37,11 @@ $steps = @($check.SelectNodes('steps/step'))
 $refs = @($steps | ForEach-Object { $_.GetAttribute('ref') })
 $fileRefPreserved = $refs -contains 'File Exists - hosts'
 $registryRefPreserved = $refs -contains 'Windows Product Name'
+$pingRefPreserved = $refs -contains 'Ping'
+$wmiRefPreserved = $refs -contains 'CIM/WMI Connection'
 Write-Host "Multi-step editor row found: True"
 Write-Host "Multi-step steps preserved after save: $([bool]($steps.Count -eq 4))"
-Write-Host "Reusable refs preserved: $([bool]($fileRefPreserved -and $registryRefPreserved))"
-if ($steps.Count -ne 4 -or -not $fileRefPreserved -or -not $registryRefPreserved) { throw 'Multi-step steps were not preserved' }
+Write-Host "Reusable refs preserved: $([bool]($fileRefPreserved -and $registryRefPreserved -and $pingRefPreserved -and $wmiRefPreserved))"
+if ($steps.Count -ne 4 -or -not $fileRefPreserved -or -not $registryRefPreserved -or -not $pingRefPreserved -or -not $wmiRefPreserved) { throw 'Multi-step steps were not preserved' }
 $editor.Close()
 Remove-Item -LiteralPath $customPath -Force -ErrorAction SilentlyContinue

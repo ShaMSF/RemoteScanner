@@ -22,8 +22,8 @@
     <group name="Multi-Step Checks" description="Reusable checks run in order; stop on first failure">
       <check name="Windows Health Multi-Step" type="multistep" description="Ping, authenticate, verify hosts file, read Windows product name">
         <steps>
-          <step type="ping" />
-          <step type="wmi" />
+          <step ref="Ping" />
+          <step ref="CIM/WMI Connection" />
           <step ref="File Exists - hosts" />
           <step ref="Windows Product Name" />
         </steps>

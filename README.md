@@ -124,17 +124,17 @@ Multi-step checks reuse named checks in order. Define reusable checks normally, 
 ```xml
 <check name="Windows Health" type="multistep">
   <steps>
-    <step type="ping" />
-    <step type="wmi" />
+    <step ref="Ping" />
+    <step ref="CIM/WMI Connection" />
     <step ref="File Exists - hosts" />
     <step ref="Windows Product Name" />
   </steps>
 </check>
 ```
 
-Each step can also define `type` and its parameters inline. Processing stops at the first failed step unless that step has `continueonerror="true"`. For GUI editing, the Parameters field accepts `steps=ping|wmi|ref=File Exists - hosts|ref=Windows Product Name`: use `|` between steps and `;` between attributes of one step, and avoid those characters inside values. Inline steps can use `type=fileexists;path=C:\Windows\System32\notepad.exe`. The editor also preserves child `<steps>` sections when other fields are edited.
+Each step can also define `type` and its parameters inline. Processing stops at the first failed step unless that step has `continueonerror="true"`. For GUI editing, the Parameters field accepts `steps=ref=Ping|ref=CIM/WMI Connection|ref=File Exists - hosts|ref=Windows Product Name`: use `|` between steps and `;` between attributes of one step, and avoid those characters inside values. Inline steps can use `type=fileexists;path=C:\Windows\System32\notepad.exe`. The editor also preserves child `<steps>` sections when other fields are edited.
 
-The tracked `config/custom_checks.template.xml` includes a **Windows Health Multi-Step** example using the reusable file and registry checks.
+The tracked `config/custom_checks.template.xml` includes a **Windows Health Multi-Step** example using reusable ping, authentication, file, and registry checks.
 
 ## Git workflow
 
