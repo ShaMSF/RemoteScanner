@@ -3,14 +3,14 @@ function Split-RemoteScannerRegistryPath {
     $hives = @{
         'HKLM' = @{ Id = [uint32]2147483650; Drive = 'HKLM:' }
         'HKEY_LOCAL_MACHINE' = @{ Id = [uint32]2147483650; Drive = 'HKLM:' }
-        'HKCU' = @{ Id = [uint32]2147483651; Drive = 'HKCU:' }
-        'HKEY_CURRENT_USER' = @{ Id = [uint32]2147483651; Drive = 'HKCU:' }
-        'HKU' = @{ Id = [uint32]2147483649; Drive = 'HKU:' }
-        'HKEY_USERS' = @{ Id = [uint32]2147483649; Drive = 'HKU:' }
+        'HKCU' = @{ Id = [uint32]2147483649; Drive = 'HKCU:' }
+        'HKEY_CURRENT_USER' = @{ Id = [uint32]2147483649; Drive = 'HKCU:' }
+        'HKU' = @{ Id = [uint32]2147483651; Drive = 'HKU:' }
+        'HKEY_USERS' = @{ Id = [uint32]2147483651; Drive = 'HKU:' }
         'HKCR' = @{ Id = [uint32]2147483648; Drive = 'HKCR:' }
         'HKEY_CLASSES_ROOT' = @{ Id = [uint32]2147483648; Drive = 'HKCR:' }
-        'HKCC' = @{ Id = [uint32]2147483652; Drive = 'HKCC:' }
-        'HKEY_CURRENT_CONFIG' = @{ Id = [uint32]2147483652; Drive = 'HKCC:' }
+        'HKCC' = @{ Id = [uint32]2147483653; Drive = 'HKCC:' }
+        'HKEY_CURRENT_CONFIG' = @{ Id = [uint32]2147483653; Drive = 'HKCC:' }
     }
     $normalized = $KeyPath.Trim()
     $separator = $normalized.IndexOf('\')
@@ -30,6 +30,16 @@ function Split-RemoteScannerRegistryPath {
         SubKey = $KeyPath
         NativePath = 'HKLM:\' + $KeyPath
     }
+}
+
+function Get-RemoteScannerRegistryProvider {
+    param([string]$Computer)
+    try {
+        if (Test-RemoteScannerLocalComputer -Computer $Computer) { return [WMIClass]'root\default:StdRegProv' }
+        $provider = Get-WmiObject StdRegProv -Namespace root\default -ComputerName $Computer -List -ErrorAction Stop
+        if ($provider) { return $provider }
+        return [WMI]"\\$Computer\root\default:StdRegProv"
+    } catch { return $null }
 }
 
 function Invoke-BasicRegistryValueCheck {
@@ -159,23 +169,17 @@ function Invoke-BasicRegistrySetValueCheck {
     if ($KeyType.ToUpperInvariant() -ne 'REG_SZ') {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'CIM fallback currently supports REG_SZ writes only'
     }
-    $session = New-CimSession -ComputerName $Computer -ErrorAction SilentlyContinue
-    if (-not $session) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
+    $provider = Get-RemoteScannerRegistryProvider -Computer $Computer
+    if (-not $provider) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
     try {
-        $provider = Get-CimInstance -ClassName StdRegProv -Namespace root\default -CimSession $session -ErrorAction Stop
-        $result = Invoke-CimMethod -InputObject $provider -MethodName 'SetStringValue' -Arguments @{
-            hDefKey = [int]$parsed.Hive
-            sSubKeyName = $parsed.SubKey
-            sValueName = $ValueName
-            sValue = $Value
-        } -ErrorAction Stop
+        $result = $provider.SetStringValue([uint32]$parsed.Hive, $parsed.SubKey, $ValueName, $Value)
         if ([int]$result.ReturnValue -eq 0) {
             return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName set"
         }
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "SetStringValue returned $($result.ReturnValue)"
     } catch {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "Registry write failed: $($_.Exception.Message)"
-    } finally { Remove-CimSession $session -ErrorAction SilentlyContinue }
+    }
 }
 
 function Invoke-BasicRegistryDeleteValueCheck {
@@ -206,20 +210,15 @@ function Invoke-BasicRegistryDeleteValueCheck {
     if ($nativeResult -like 'ERROR:*') {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment $nativeResult
     }
-    $session = New-CimSession -ComputerName $Computer -ErrorAction SilentlyContinue
-    if (-not $session) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
+    $provider = Get-RemoteScannerRegistryProvider -Computer $Computer
+    if (-not $provider) { return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment 'Could not connect to computer' }
     try {
-        $provider = Get-CimInstance -ClassName StdRegProv -Namespace root\default -CimSession $session -ErrorAction Stop
-        $result = Invoke-CimMethod -InputObject $provider -MethodName 'DeleteValue' -Arguments @{
-            hDefKey = [int]$parsed.Hive
-            sSubKeyName = $parsed.SubKey
-            sValueName = $ValueName
-        } -ErrorAction Stop
+        $result = $provider.DeleteValue([uint32]$parsed.Hive, $parsed.SubKey, $ValueName)
         if ([int]$result.ReturnValue -eq 0) {
             return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $KeyPath -Comment "Registry value $ValueName deleted"
         }
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "DeleteValue returned $($result.ReturnValue)"
     } catch {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $KeyPath -Comment "Registry delete failed: $($_.Exception.Message)"
-    } finally { Remove-CimSession $session -ErrorAction SilentlyContinue }
+    }
 }

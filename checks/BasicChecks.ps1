@@ -440,6 +440,8 @@ function Invoke-BasicFileExistsCheck {
 . (Join-Path $PSScriptRoot 'ServiceChecks.ps1')
 . (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
 . (Join-Path $PSScriptRoot 'EnvironmentChecks.ps1')
+. (Join-Path $PSScriptRoot 'FileOperationChecks.ps1')
+. (Join-Path $PSScriptRoot 'RegistryKeyChecks.ps1')
 
 function Invoke-BasicFileVersionCheck {
     param([string]$Computer, [string]$Path, [string]$ExpectedVersion)
@@ -617,6 +619,93 @@ function Invoke-RemoteScannerCheck {
             if (-not $keyType) { $keyType = 'REG_SZ' }
             return Invoke-BasicRegistryValueCheck -Computer $Computer -KeyPath $resolved.KeyPath `
                 -ValueName $resolved.ValueName -Expected $expected -KeyType $keyType
+        }
+        'registrykeyexists' {
+            $keyPath = $Parameters['keypath']
+            if (-not $keyPath -and $Parameters.ContainsKey('path')) { $keyPath = $Parameters['path'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('key')) { $keyPath = $Parameters['key'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('name')) { $keyPath = $Parameters['name'] }
+            return Invoke-BasicRegistryKeyExistsCheck -Computer $Computer -KeyPath $keyPath
+        }
+        'registrykeyset' {
+            $keyPath = $Parameters['keypath']
+            if (-not $keyPath -and $Parameters.ContainsKey('path')) { $keyPath = $Parameters['path'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('key')) { $keyPath = $Parameters['key'] }
+            $valueName = $Parameters['valuename']
+            $value = $Parameters['keyvalue']
+            if (-not $value -and $Parameters.ContainsKey('value')) { $value = $Parameters['value'] }
+            if (-not $value -and $Parameters.ContainsKey('expected')) { $value = $Parameters['expected'] }
+            $fullPath = $Parameters['name']
+            if ($fullPath -and -not $keyPath) {
+                if ($valueName) { $keyPath = $fullPath }
+                elseif ($value) {
+                    $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
+                    $keyPath = $resolved.KeyPath
+                    $valueName = $resolved.ValueName
+                } else { $keyPath = $fullPath }
+            }
+            $keyType = $Parameters['keytype']
+            if (-not $keyType) { $keyType = 'REG_SZ' }
+            return Invoke-BasicRegistryKeySetCheck -Computer $Computer -KeyPath $keyPath `
+                -ValueName $valueName -Value $value -KeyType $keyType
+        }
+        'registrykeydelete' {
+            $keyPath = $Parameters['keypath']
+            if (-not $keyPath -and $Parameters.ContainsKey('path')) { $keyPath = $Parameters['path'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('key')) { $keyPath = $Parameters['key'] }
+            if (-not $keyPath -and $Parameters.ContainsKey('name')) { $keyPath = $Parameters['name'] }
+            $includeSubkeys = ([string]$Parameters['includesubkeys'] -ieq 'true')
+            return Invoke-BasicRegistryKeyDeleteCheck -Computer $Computer -KeyPath $keyPath `
+                -IncludeSubkeys:$includeSubkeys
+        }
+        'registrykeyvalueexists' {
+            $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
+            return Invoke-BasicRegistryValueExistsCheck -Computer $Computer `
+                -KeyPath $resolved.KeyPath -ValueName $resolved.ValueName
+        }
+        'registrykeyexistserror' {
+            $resolved = Resolve-RemoteScannerRegistryParameters -Parameters $Parameters
+            $errorIfMissing = ([string]$Parameters['errorifkeydoesnotexist'] -ieq 'true')
+            return Invoke-BasicRegistryValueExistsCheck -Computer $Computer -KeyPath $resolved.KeyPath `
+                -ValueName $resolved.ValueName -Invert -ErrorIfKeyDoesNotExist $errorIfMissing
+        }
+        'copyfile' {
+            $source = $Parameters['source']
+            if (-not $source -and $Parameters.ContainsKey('name')) { $source = $Parameters['name'] }
+            if (-not $source -and $Parameters.ContainsKey('path')) { $source = $Parameters['path'] }
+            $destination = $Parameters['destination']
+            if (-not $destination -and $Parameters.ContainsKey('dest')) { $destination = $Parameters['dest'] }
+            return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'copyfile' `
+                -Source $source -Destination $destination
+        }
+        'copyfolder' {
+            $source = $Parameters['source']
+            if (-not $source -and $Parameters.ContainsKey('name')) { $source = $Parameters['name'] }
+            if (-not $source -and $Parameters.ContainsKey('path')) { $source = $Parameters['path'] }
+            $destination = $Parameters['destination']
+            if (-not $destination -and $Parameters.ContainsKey('dest')) { $destination = $Parameters['dest'] }
+            return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'copyfolder' `
+                -Source $source -Destination $destination
+        }
+        'deletefile' {
+            $path = $Parameters['filename']
+            if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'deletefile' -Source $path
+        }
+        'deletefolder' {
+            $path = $Parameters['foldername']
+            if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('folder')) { $path = $Parameters['folder'] }
+            return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'deletefolder' -Source $path
+        }
+        'createfolder' {
+            $path = $Parameters['foldername']
+            if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('folder')) { $path = $Parameters['folder'] }
+            return Invoke-BasicFileOperationCheck -Computer $Computer -Operation 'createfolder' -Source $path
         }
         'environmentvariableexists' {
             $name = $Parameters['name']
