@@ -116,3 +116,7 @@ The CLI writes the same XML events and summary variables as the GUI and prints c
 ## Verification
 
 The initial project was exercised on a Windows homelab host: the CLI and GUI Start Scan paths returned real ping, CIM/WMI, logged-on-user, uptime, computer-information, and disk results. The final all-checks run reported **6 success points and 0 failure points**. IP addresses and logged-on user names remain local result data, not repository content.
+
+## Git workflow
+
+Commits on this machine use a post-commit hook that runs `git push -u origin HEAD` automatically. After each commit, confirm `git status -sb` shows no ahead/behind count and use a fresh `git ls-remote origin refs/heads/main` to verify the remote SHA.
