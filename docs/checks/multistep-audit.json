@@ -1,0 +1,272 @@
+[
+    {
+        "Scenario":  "deterministic-ping-auth-registry-file-service",
+        "Steps":  [
+                      {
+                          "type":  "ping"
+                      },
+                      {
+                          "type":  "wmi"
+                      },
+                      {
+                          "type":  "registrykeyexists",
+                          "keypath":  "HKCU:\\RemoteScannerNodeAuditMulti"
+                      },
+                      {
+                          "type":  "fileexists",
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\existing.txt"
+                      },
+                      {
+                          "service":  "RemoteRegistry",
+                          "type":  "servicestate",
+                          "state":  "Running"
+                      }
+                  ],
+        "Events":  [
+                       {
+                           "Result":  "success",
+                           "Verification":  "pingcomputer",
+                           "Name":  "On-line",
+                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "connecttowmi",
+                           "Name":  "Authentication",
+                           "Comment":  "Integrated authentication"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "registrykeyexists",
+                           "Name":  "HKCU:\\RemoteScannerNodeAuditMulti",
+                           "Comment":  "Registry key exists"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "fileexists",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\existing.txt",
+                           "Comment":  "Exists"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "servicestate",
+                           "Name":  "RemoteRegistry",
+                           "Comment":  "State: Running Start mode: Manual"
+                       }
+                   ],
+        "Pass":  true
+    },
+    {
+        "Scenario":  "random-success-order",
+        "Steps":  [
+                      {
+                          "type":  "registrykeyexists",
+                          "keypath":  "HKCU:\\RemoteScannerNodeAuditMulti"
+                      },
+                      {
+                          "type":  "fileexists",
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\existing.txt"
+                      },
+                      {
+                          "service":  "RemoteRegistry",
+                          "type":  "servicestate",
+                          "state":  "Running"
+                      },
+                      {
+                          "type":  "wmi"
+                      },
+                      {
+                          "type":  "ping"
+                      }
+                  ],
+        "Events":  [
+                       {
+                           "Result":  "success",
+                           "Verification":  "registrykeyexists",
+                           "Name":  "HKCU:\\RemoteScannerNodeAuditMulti",
+                           "Comment":  "Registry key exists"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "fileexists",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\existing.txt",
+                           "Comment":  "Exists"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "servicestate",
+                           "Name":  "RemoteRegistry",
+                           "Comment":  "State: Running Start mode: Manual"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "connecttowmi",
+                           "Name":  "Authentication",
+                           "Comment":  "Integrated authentication"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "pingcomputer",
+                           "Name":  "On-line",
+                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
+                       }
+                   ],
+        "Pass":  true
+    },
+    {
+        "Scenario":  "random-stop-on-file-failure",
+        "Steps":  [
+                      {
+                          "type":  "registrykeyexists",
+                          "keypath":  "HKCU:\\RemoteScannerNodeAuditMulti"
+                      },
+                      {
+                          "service":  "RemoteRegistry",
+                          "type":  "servicestate",
+                          "state":  "Running"
+                      },
+                      {
+                          "type":  "wmi"
+                      },
+                      {
+                          "type":  "ping"
+                      },
+                      {
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\missing.txt",
+                          "name":  "RandomMissingFile",
+                          "type":  "fileexists"
+                      },
+                      {
+                          "type":  "fileexists",
+                          "path":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\existing.txt"
+                      }
+                  ],
+        "Events":  [
+                       {
+                           "Result":  "success",
+                           "Verification":  "registrykeyexists",
+                           "Name":  "HKCU:\\RemoteScannerNodeAuditMulti",
+                           "Comment":  "Registry key exists"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "servicestate",
+                           "Name":  "RemoteRegistry",
+                           "Comment":  "State: Running Start mode: Manual"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "connecttowmi",
+                           "Name":  "Authentication",
+                           "Comment":  "Integrated authentication"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "pingcomputer",
+                           "Name":  "On-line",
+                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
+                       },
+                       {
+                           "Result":  "failure",
+                           "Verification":  "fileexists",
+                           "Name":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\MultiStepNodeAudit_d7e63297a9c04ef392d0261358312554\\missing.txt",
+                           "Comment":  "Does not exist or could not be queried"
+                       }
+                   ],
+        "Pass":  true
+    },
+    {
+        "Scenario":  "all-local-pipeline",
+        "Steps":  [
+                      {
+                          "type":  "ping"
+                      },
+                      {
+                          "type":  "wmi"
+                      },
+                      {
+                          "type":  "disks"
+                      },
+                      {
+                          "type":  "computerinfo"
+                      },
+                      {
+                          "type":  "loggedonuser"
+                      },
+                      {
+                          "type":  "uptime"
+                      }
+                  ],
+        "Events":  [
+                       {
+                           "Result":  "success",
+                           "Verification":  "pingcomputer",
+                           "Name":  "On-line",
+                           "Comment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67:4711, fe80::4912:9d31:5a86:3748"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "connecttowmi",
+                           "Name":  "Authentication",
+                           "Comment":  "Integrated authentication"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "drivesize",
+                           "Name":  "Disk report",
+                           "Comment":  "C: Free=403460 MB Size=1999068 MB; D: Free=1044408 MB Size=2000382 MB"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "computerinfo",
+                           "Name":  "POI-PC",
+                           "Comment":  "POI-PC | Microsoft Windows 11 Pro | Version 10.0.26300 Build 26300"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "loggedonuser",
+                           "Name":  "",
+                           "Comment":  "Poi-PC\\Poi"
+                       },
+                       {
+                           "Result":  "success",
+                           "Verification":  "lastbootuptime",
+                           "Name":  "12/24/2026 23:39",
+                           "Comment":  "Uptime: 1 days, 14:49:37"
+                       }
+                   ],
+        "Pass":  true
+    },
+    {
+        "Scenario":  "all-invalid-host-stop",
+        "Steps":  [
+                      {
+                          "type":  "ping"
+                      },
+                      {
+                          "type":  "wmi"
+                      },
+                      {
+                          "type":  "disks"
+                      },
+                      {
+                          "type":  "computerinfo"
+                      },
+                      {
+                          "type":  "loggedonuser"
+                      },
+                      {
+                          "type":  "uptime"
+                      }
+                  ],
+        "Events":  [
+                       {
+                           "Result":  "failure",
+                           "Verification":  "pingcomputer",
+                           "Name":  "Unreachable",
+                           "Comment":  "Unreachable"
+                       }
+                   ],
+        "Pass":  true
+    }
+]

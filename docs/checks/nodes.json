@@ -1,0 +1,1843 @@
+{
+  "nodes": [
+    {
+      "type": "ad_addglobalgrouptolocalgroupwithauth",
+      "file": "ad_addglobalgrouptolocalgroupwithauth.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_addglobalgrouptolocalgroupwithauth name=\"Example\" />",
+      "legacy_lines": [
+        422
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_addusertoglobalgroup",
+      "file": "ad_addusertoglobalgroup.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_addusertoglobalgroup name=\"Example\" />",
+      "legacy_lines": [
+        382
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_addworkstationtoglobalgroup",
+      "file": "ad_addworkstationtoglobalgroup.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "whatever",
+      "example": "<ad_addworkstationtoglobalgroup name=\"AGG-SMS-CBA Shutdown Control\" />",
+      "legacy_lines": [
+        384
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_computerpasswordage",
+      "file": "ad_computerpasswordage.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_computerpasswordage name=\"Example\" />",
+      "legacy_lines": [
+        390
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_distinguishedname",
+      "file": "ad_distinguishedname.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_distinguishedname name=\"Example\" />",
+      "legacy_lines": [
+        380
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_findduplicatecomputerinforest",
+      "file": "ad_findduplicatecomputerinforest.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_findduplicatecomputerinforest name=\"Example\" />",
+      "legacy_lines": [
+        388
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_location",
+      "file": "ad_location.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ad_location name=\"Example\" />",
+      "legacy_lines": [
+        426
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ad_removeworkstationfromglobalgroup",
+      "file": "ad_removeworkstationfromglobalgroup.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Remove from Shutdown Control Group",
+      "example": "<ad_removeworkstationfromglobalgroup name=\"AGG-SMS-CBA Shutdown Control\" />",
+      "legacy_lines": [
+        386
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "adsite",
+      "file": "adsite.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<adsite name=\"Example\" />",
+      "legacy_lines": [
+        424
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "all",
+      "file": "all.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell orchestration implemented",
+      "description": "Runs the basic scan pipeline: ping, WMI authentication, computer information, logged-on user, uptime, and disk report.",
+      "example": "<check name=\"All Basic Checks\" type=\"all\" description=\"Ping, CIM/WMI, logged-on user, uptime, computer info, and disks\" />",
+      "legacy_lines": [],
+      "audit": "success=success (all local pipeline); failure=failure (invalid host stopped at ping); pass=True; see multistep-audit.md"
+    },
+    {
+      "type": "appenddnssuffixsearchorder",
+      "file": "appenddnssuffixsearchorder.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Install the client",
+      "example": "<appenddnssuffixsearchorder servicename=\"CVirtA\" dnsdomainsuffixsearchorder=\"cbainet.com,au.cbainet.com\" category=\"gen\" />",
+      "legacy_lines": [
+        338
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "appendtexttolocalfile",
+      "file": "appendtexttolocalfile.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Generate CCR",
+      "example": "<appendtexttolocalfile filename=\"\\\\%COMPUTERNAME%\\admin$\\system32\\drivers\\etc\\hosts\" text=\"10.25.222.162   iaunsw179\" category=\"gen\" />",
+      "legacy_lines": [
+        342
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "assistinifile",
+      "file": "assistinifile.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<assistinifile name=\"Example\" />",
+      "legacy_lines": [
+        277
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "bluetooth",
+      "file": "bluetooth.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<bluetooth name=\"Example\" />",
+      "legacy_lines": [
+        454
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "computerinfo",
+      "file": "computerinfo.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Reads computer name, operating-system caption, version, and build information.",
+      "example": "<check name=\"Computer and OS Information\" type=\"computerinfo\" description=\"Read computer name, OS caption, and build\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "computerismemberofglobalgroup",
+      "file": "computerismemberofglobalgroup.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<computerismemberofglobalgroup name=\"Example\" />",
+      "legacy_lines": [
+        279
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "connecttowmi",
+      "file": "connecttowmi.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Windows Version",
+      "example": "<connecttowmi />",
+      "legacy_lines": [
+        296
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "copyfile",
+      "file": "copyfile.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Copies a local project/absolute/UNC file to a local or UNC destination.",
+      "example": "<check name=\"Example copyfile\" type=\"copyfile\" name=\".\\scripts\\example.txt\" destination=\"\\\\server\\C$\\Temp\\example.txt\" />",
+      "legacy_lines": [
+        315
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "copyfolder",
+      "file": "copyfolder.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Copies a local project/absolute/UNC folder beneath an existing destination folder.",
+      "example": "<check name=\"Example copyfolder\" type=\"copyfolder\" source=\".\\scripts\\examplefolder\" destination=\"\\\\server\\C$\\Temp\" />",
+      "legacy_lines": [
+        319
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "createfolder",
+      "file": "createfolder.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Creates a folder at the target path.",
+      "example": "<check name=\"Example createfolder\" type=\"createfolder\" foldername=\"C:\\Temp\\examplefolder\" />",
+      "legacy_lines": [
+        321
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "createprocess",
+      "file": "createprocess.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Create a process on the remote computer through WMI",
+      "example": "<createprocess name=\"cmd.exe /c echo HelloFromPython\" />",
+      "legacy_lines": [
+        231
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "databaseconnection",
+      "file": "databaseconnection.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<databaseconnection name=\"Example\" />",
+      "legacy_lines": [
+        222
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "deletefile",
+      "file": "deletefile.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Deletes a file at the target path.",
+      "example": "<check name=\"Example deletefile\" type=\"deletefile\" filename=\"C:\\Temp\\example.txt\" />",
+      "legacy_lines": [
+        325
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "deletefolder",
+      "file": "deletefolder.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Deletes a folder at the target path.",
+      "example": "<check name=\"Example deletefolder\" type=\"deletefolder\" foldername=\"C:\\Temp\\examplefolder\" />",
+      "legacy_lines": [
+        323
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "deleteoldfiles",
+      "file": "deleteoldfiles.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<deleteoldfiles name=\"Example\" />",
+      "legacy_lines": [
+        478
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "desktopiconexists",
+      "file": "desktopiconexists.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<desktopiconexists name=\"Example\" />",
+      "legacy_lines": [
+        420
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "dhcpsettings",
+      "file": "dhcpsettings.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Hello",
+      "example": "<dhcpsettings query=\"where IPEnabled=True\" />",
+      "legacy_lines": [
+        394
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "disks",
+      "file": "disks.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Reports fixed-disk free space and size using Win32_LogicalDisk.",
+      "example": "<check name=\"Disk Report\" type=\"disks\" description=\"Report fixed-disk free space and size\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "domainrole",
+      "file": "domainrole.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<domainrole name=\"Example\" />",
+      "legacy_lines": [
+        298
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "drivesize",
+      "file": "drivesize.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reports fixed-disk size in rounded MB.",
+      "example": "<check name=\"Example drivesize\" type=\"drivesize\" driveletter=\"C:\" />",
+      "legacy_lines": [
+        308
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "environmentvariableexists",
+      "file": "environmentvariableexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether an environment variable exists and returns its value.",
+      "example": "<check name=\"Example environmentvariableexists\" type=\"environmentvariableexists\" name=\"COMPUTERNAME\" />",
+      "legacy_lines": [
+        255
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "environmentvariablevalue",
+      "file": "environmentvariablevalue.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reads or compares an environment-variable value.",
+      "example": "<check name=\"Example environmentvariablevalue\" type=\"environmentvariablevalue\" name=\"COMPUTERNAME\" envvalue=\"expected-value\" />",
+      "legacy_lines": [
+        261
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "environmentvariablevaluecontains",
+      "file": "environmentvariablevaluecontains.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether an environment-variable value contains a substring.",
+      "example": "<check name=\"Example environmentvariablevaluecontains\" type=\"environmentvariablevaluecontains\" name=\"COMPUTERNAME\" substring=\"POI\" />",
+      "legacy_lines": [
+        265
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "eventlogerrorcount",
+      "file": "eventlogerrorcount.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Counts Error events in a Windows log over a time window; defaults to 24 hours.",
+      "example": "<check name=\"Example eventlogerrorcount\" type=\"eventlogerrorcount\" logfile=\"Application\" hours=\"24\" />",
+      "legacy_lines": [
+        466
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "executenodes",
+      "file": "executenodes.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Install the client",
+      "example": "<executenodes query=\"smsclientinstall/vpnclients/sms2003sp1client\" />",
+      "legacy_lines": [
+        147
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "failedsystemapplications",
+      "file": "failedsystemapplications.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<failedsystemapplications name=\"Example\" />",
+      "legacy_lines": [
+        468
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "filecontainserrorstring",
+      "file": "filecontainserrorstring.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Inverted case-insensitive file-content error search.",
+      "example": "<check name=\"Example filecontainserrorstring\" type=\"filecontainserrorstring\" filename=\"C:\\Temp\\example.txt\" searchstring=\"error\" />",
+      "legacy_lines": [
+        251
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "filecontainsstring",
+      "file": "filecontainsstring.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Searches file contents case-insensitively for a string.",
+      "example": "<check name=\"Example filecontainsstring\" type=\"filecontainsstring\" filename=\"C:\\Temp\\example.txt\" searchstring=\"needle\" />",
+      "legacy_lines": [
+        245
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "filecontainsstringinlastlines",
+      "file": "filecontainsstringinlastlines.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Searches only the last N lines of a file.",
+      "example": "<check name=\"Example filecontainsstringinlastlines\" type=\"filecontainsstringinlastlines\" filename=\"C:\\Temp\\example.txt\" searchstring=\"needle\" lastlines=\"10\" />",
+      "legacy_lines": [
+        304
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "filecontainsstringinlastlineserror",
+      "file": "filecontainsstringinlastlineserror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Inverted last-lines file-content error search.",
+      "example": "<check name=\"Example filecontainsstringinlastlineserror\" type=\"filecontainsstringinlastlineserror\" filename=\"C:\\Temp\\example.txt\" searchstring=\"needle\" lastlines=\"10\" />",
+      "legacy_lines": [
+        306
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "filedatecreated",
+      "file": "filedatecreated.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reports or compares a file creation date.",
+      "example": "<check name=\"Example filedatecreated\" type=\"filedatecreated\" name=\"C:\\Temp\\example.txt\" datecreated=\"2026-01-01T00:00:00Z\" />",
+      "legacy_lines": [
+        156
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "filedatemodified",
+      "file": "filedatemodified.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reports or compares a file modification date.",
+      "example": "<check name=\"Example filedatemodified\" type=\"filedatemodified\" name=\"C:\\Temp\\example.txt\" datemodified=\"2026-01-01T00:00:00Z\" />",
+      "legacy_lines": [
+        160
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "fileexists",
+      "file": "fileexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a file exists at the specified path.",
+      "example": "<check name=\"Example fileexists\" type=\"fileexists\" path=\"C:\\Temp\\example.txt\" />",
+      "legacy_lines": [
+        149
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "filereadline",
+      "file": "filereadline.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Finds and returns a case-sensitive matching line from a file.",
+      "example": "<check name=\"Example filereadline\" type=\"filereadline\" filename=\"C:\\Temp\\example.txt\" searchstring=\"exact-line\" />",
+      "legacy_lines": [
+        249
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "fileshowstringaftermatch",
+      "file": "fileshowstringaftermatch.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<fileshowstringaftermatch name=\"Example\" />",
+      "legacy_lines": [
+        247
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "filesize",
+      "file": "filesize.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reports a file size in rounded KB, optionally comparing an expected size.",
+      "example": "<check name=\"Example filesize\" type=\"filesize\" name=\"C:\\Temp\\example.bin\" size=\"1024\" />",
+      "legacy_lines": [
+        170
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "fileversion",
+      "file": "fileversion.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reads and compares a file version.",
+      "example": "<check name=\"Example fileversion\" type=\"fileversion\" name=\"Example\" />",
+      "legacy_lines": [
+        152
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "folderexists",
+      "file": "folderexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a folder exists at the specified path.",
+      "example": "<check name=\"Example folderexists\" type=\"folderexists\" path=\"C:\\Temp\\examplefolder\" />",
+      "legacy_lines": [
+        164
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "foldersize",
+      "file": "foldersize.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reports the rounded total size of files beneath a folder in MB.",
+      "example": "<check name=\"Example foldersize\" type=\"foldersize\" name=\"C:\\Temp\\examplefolder\" />",
+      "legacy_lines": [
+        167
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "freediskspace",
+      "file": "freediskspace.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks fixed-disk free space against a minimum MB threshold.",
+      "example": "<check name=\"Example freediskspace\" type=\"freediskspace\" driveletter=\"C:\" minimumsize=\"1000\" />",
+      "legacy_lines": [
+        302
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "getcomputername",
+      "file": "getcomputername.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<getcomputername name=\"Example\" />",
+      "legacy_lines": [
+        460
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "getdnsserversearchorder",
+      "file": "getdnsserversearchorder.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Hello",
+      "example": "<getdnsserversearchorder query=\"where IPEnabled=True\" />",
+      "legacy_lines": [
+        392
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ingroup",
+      "file": "ingroup.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<ingroup name=\"Example\" />",
+      "legacy_lines": [
+        350
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ipsubnet",
+      "file": "ipsubnet.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "SMS 2003 SP1 client",
+      "example": "<ipsubnet />",
+      "legacy_lines": [
+        294
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "issms2003clientassigned",
+      "file": "issms2003clientassigned.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Install the client",
+      "example": "<issms2003clientassigned yes=\"\" no=\"smsclientinstall/vpnclients/assignclient\" />",
+      "legacy_lines": [
+        346
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "issms2003clientinstalled",
+      "file": "issms2003clientinstalled.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Install the client",
+      "example": "<issms2003clientinstalled yes=\"\" no=\"smsclientinstall/vpnclients/installclient\" />",
+      "legacy_lines": [
+        344
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "lastbootuptime",
+      "file": "lastbootuptime.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Amount of time the server has been up",
+      "example": "<lastbootuptime />",
+      "legacy_lines": [
+        300
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "loggedonuser",
+      "file": "loggedonuser.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reads the logged-on user from Win32_ComputerSystem.",
+      "example": "<check name=\"Logged On User\" type=\"loggedonuser\" description=\"Read Win32_ComputerSystem UserName\" />",
+      "legacy_lines": [
+        408
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "logicaldeviceerror",
+      "file": "logicaldeviceerror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks CIM logical devices for an Error status.",
+      "example": "<check name=\"Example logicaldeviceerror\" type=\"logicaldeviceerror\" name=\"Example\" />",
+      "legacy_lines": [
+        470
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "logicalfilesecurity",
+      "file": "logicalfilesecurity.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<logicalfilesecurity name=\"Example\" />",
+      "legacy_lines": [
+        282
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "logicalsharesecurity",
+      "file": "logicalsharesecurity.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<logicalsharesecurity name=\"Example\" />",
+      "legacy_lines": [
+        288
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "lookupgroupmembership",
+      "file": "lookupgroupmembership.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<lookupgroupmembership name=\"Example\" />",
+      "legacy_lines": [
+        398
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "macaddress",
+      "file": "macaddress.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Hello",
+      "example": "<macaddress query=\"where IPEnabled=True\" />",
+      "legacy_lines": [
+        396
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "makeandmodel",
+      "file": "makeandmodel.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<makeandmodel name=\"Example\" />",
+      "legacy_lines": [
+        452
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "multistep",
+      "file": "multistep.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell orchestration implemented",
+      "description": "Runs an ordered list of checks and stops at the first failure unless a step allows continuing.",
+      "example": "<check name=\"Example multistep\" type=\"multistep\" steps=\"ping|wmi|registrykeyexists|fileexists|servicestate\" />",
+      "legacy_lines": [],
+      "audit": "success=success (deterministic and random success); failure=failure (random stop-on-file-failure); pass=True; see multistep-audit.md"
+    },
+    {
+      "type": "nbtstat_verifyhostname",
+      "file": "nbtstat_verifyhostname.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Testing 123",
+      "example": "<nbtstat_verifyhostname onfailure=\"smsclientinstall/testnode/quit\" onsuccess=\"\" />",
+      "legacy_lines": [
+        364
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "oldfiles",
+      "file": "oldfiles.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<oldfiles name=\"Example\" />",
+      "legacy_lines": [
+        476
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "osd_cancelbuild",
+      "file": "osd_cancelbuild.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<osd_cancelbuild name=\"Example\" />",
+      "legacy_lines": [
+        474
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "osd_schedulebuild",
+      "file": "osd_schedulebuild.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<osd_schedulebuild name=\"Example\" />",
+      "legacy_lines": [
+        472
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "peerdp_error",
+      "file": "peerdp_error.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "hello",
+      "example": "<peerdp_error />",
+      "legacy_lines": [
+        430
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "peerdp_status",
+      "file": "peerdp_status.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "hello",
+      "example": "<peerdp_status minpackagesassigned=\"800\" />",
+      "legacy_lines": [
+        432
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "ping",
+      "file": "ping.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Tests whether the target computer responds to network ping, with a WMI ping fallback.",
+      "example": "<check name=\"Ping\" type=\"ping\" description=\"Test-Connection with WMI ping fallback\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "pingcomputer",
+      "file": "pingcomputer.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Show free disk space",
+      "example": "<pingcomputer timeout=\"6000\" />",
+      "legacy_lines": [
+        202
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "prestagebdp",
+      "file": "prestagebdp.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<prestagebdp name=\"Example\" />",
+      "legacy_lines": [
+        480
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "processkill",
+      "file": "processkill.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Kills a process by name or process ID.",
+      "example": "<check name=\"Example processkill\" type=\"processkill\" name=\"Example\" />",
+      "legacy_lines": [
+        234
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "processrunning",
+      "file": "processrunning.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a process is running.",
+      "example": "<check name=\"Example processrunning\" type=\"processrunning\" name=\"Example\" />",
+      "legacy_lines": [
+        237
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "processrunningerror",
+      "file": "processrunningerror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Inverted process-running error check.",
+      "example": "<check name=\"Example processrunningerror\" type=\"processrunningerror\" name=\"Example\" />",
+      "legacy_lines": [
+        241
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "psexec",
+      "file": "psexec.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Runs a command through Sysinternals PsExec and checks its exit code.",
+      "example": "<check name=\"Example psexec\" type=\"psexec\" name=\"Example\" />",
+      "legacy_lines": [
+        327
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "quit",
+      "file": "quit.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Writes the final All Done event and requests that the scanner stop.",
+      "example": "<check name=\"Example quit\" type=\"quit\"  />",
+      "legacy_lines": [
+        368
+      ],
+      "audit": "success=success; failure=N/A; pass=True"
+    },
+    {
+      "type": "radia_enumeratepackages",
+      "file": "radia_enumeratepackages.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<radia_enumeratepackages name=\"Example\" />",
+      "legacy_lines": [
+        372
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "readstdout",
+      "file": "readstdout.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Runs a command, captures stdout, and searches it case-insensitively.",
+      "example": "<check name=\"Example readstdout\" type=\"readstdout\" name=\"echo hello\" searchstring=\"hello\" msgsuccess=\"found\" msgfailure=\"not found\" />",
+      "legacy_lines": [
+        269
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "reboot",
+      "file": "reboot.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reboots the target; force=true uses the forced-reboot flag.",
+      "example": "<check name=\"Example reboot\" type=\"reboot\" force=\"false\" dryrun=\"true\" />",
+      "legacy_lines": [
+        311
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeydelete",
+      "file": "registrykeydelete.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Deletes a registry key.",
+      "example": "<check name=\"Example registrykeydelete\" type=\"registrykeydelete\" keypath=\"HKCU:\\Software\\Example\" />",
+      "legacy_lines": [
+        402
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeydeletevalue",
+      "file": "registrykeydeletevalue.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Deletes a registry value.",
+      "example": "<check name=\"Example registrykeydeletevalue\" type=\"registrykeydeletevalue\" name=\"Example\" />",
+      "legacy_lines": [
+        404
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyexists",
+      "file": "registrykeyexists.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a registry key exists.",
+      "example": "<check name=\"Example registrykeyexists\" type=\"registrykeyexists\" keypath=\"HKCU:\\Software\\Example\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyexistserror",
+      "file": "registrykeyexistserror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Inverted registry-key existence error check.",
+      "example": "<check name=\"Example registrykeyexistserror\" type=\"registrykeyexistserror\" keypath=\"HKCU:\\Software\\Example\" />",
+      "legacy_lines": [
+        188
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "registrykeymulticontains",
+      "file": "registrykeymulticontains.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks a REG_MULTI_SZ value for a case-insensitive entry.",
+      "example": "<check name=\"Example registrykeymulticontains\" type=\"registrykeymulticontains\" name=\"HKCU:\\Software\\Example\\MultiValue\" keyvalue=\"expected-entry\" />",
+      "legacy_lines": [
+        184
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyset",
+      "file": "registrykeyset.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Creates a registry key and optional values.",
+      "example": "<check name=\"Example registrykeyset\" type=\"registrykeyset\" keypath=\"HKCU:\\Software\\Example\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyvalue",
+      "file": "registrykeyvalue.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Reads and compares a registry value.",
+      "example": "<check name=\"Example registrykeyvalue\" type=\"registrykeyvalue\" keypath=\"HKCU:\\Software\\Example\" value=\"ExampleValue\" keytype=\"REG_SZ\" expected=\"expected-text\" />",
+      "legacy_lines": [
+        174
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyvalueerror",
+      "file": "registrykeyvalueerror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Compares a registry value and reports the actual value on match/mismatch.",
+      "example": "<check name=\"Example registrykeyvalueerror\" type=\"registrykeyvalueerror\" name=\"HKCU:\\Software\\Example\\Value\" keytype=\"REG_SZ\" keyvalue=\"expected\" errorifkeydoesnotexist=\"true\" />",
+      "legacy_lines": [
+        192
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "registrykeyvalueexists",
+      "file": "registrykeyvalueexists.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a registry value exists.",
+      "example": "<check name=\"Example registrykeyvalueexists\" type=\"registrykeyvalueexists\" keypath=\"HKCU:\\Software\\Example\" value=\"ExampleValue\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "registrykeyvalueset",
+      "file": "registrykeyvalueset.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Creates or updates a registry value.",
+      "example": "<check name=\"Example registrykeyvalueset\" type=\"registrykeyvalueset\" keypath=\"HKCU:\\Software\\Example\" value=\"ExampleValue\" keytype=\"REG_SZ\" keyvalue=\"example\" />",
+      "legacy_lines": [
+        179
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "remotefileexists",
+      "file": "remotefileexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks for a file on a remote target using the remote-file path rules.",
+      "example": "<check name=\"Example remotefileexists\" type=\"remotefileexists\" path=\"\\\\server\\share\\example.txt\" />",
+      "legacy_lines": [
+        418
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "remotefolderexists",
+      "file": "remotefolderexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks for a folder on a remote target using the remote-folder path rules.",
+      "example": "<check name=\"Example remotefolderexists\" type=\"remotefolderexists\" path=\"\\\\server\\share\\examplefolder\" />",
+      "legacy_lines": [
+        416
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "resourcedomain",
+      "file": "resourcedomain.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "whatever",
+      "example": "<resourcedomain node=\"nothing\" />",
+      "legacy_lines": [
+        410
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "run",
+      "file": "run.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Runs a local command in the target session and checks its exit code.",
+      "example": "<check name=\"Example run\" type=\"run\" cmd=\"echo hello\" wait=\"true\" />",
+      "legacy_lines": [
+        406
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "scheduledtaskexists",
+      "file": "scheduledtaskexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks for a scheduled task using Win32_ScheduledJob and Task Scheduler.",
+      "example": "<check name=\"Example scheduledtaskexists\" type=\"scheduledtaskexists\" name=\"Example Task\" />",
+      "legacy_lines": [
+        225
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "serialasset",
+      "file": "serialasset.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<serialasset name=\"Example\" />",
+      "legacy_lines": [
+        458
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "servicesetstartmode",
+      "file": "servicesetstartmode.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Sets a Windows service start mode.",
+      "example": "<check name=\"Example servicesetstartmode\" type=\"servicesetstartmode\" name=\"Example\" />",
+      "legacy_lines": [
+        218
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "servicestart",
+      "file": "servicestart.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Starts a Windows service.",
+      "example": "<check name=\"Example servicestart\" type=\"servicestart\" name=\"Example\" />",
+      "legacy_lines": [
+        207
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "servicestartmode",
+      "file": "servicestartmode.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks a Windows service start mode.",
+      "example": "<check name=\"Example servicestartmode\" type=\"servicestartmode\" name=\"Example\" />",
+      "legacy_lines": [
+        210
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "servicestartmodeerror",
+      "file": "servicestartmodeerror.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Inverted service start-mode error check.",
+      "example": "<check name=\"Example servicestartmodeerror\" type=\"servicestartmodeerror\" name=\"Example\" />",
+      "legacy_lines": [
+        214
+      ],
+      "audit": "success=failure; failure=success; pass=True"
+    },
+    {
+      "type": "servicestate",
+      "file": "servicestate.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a Windows service is in the expected state.",
+      "example": "<check name=\"Example servicestate\" type=\"servicestate\" name=\"Example\" />",
+      "legacy_lines": [
+        198
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "servicestop",
+      "file": "servicestop.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Stops a Windows service.",
+      "example": "<check name=\"Example servicestop\" type=\"servicestop\" name=\"Example\" />",
+      "legacy_lines": [
+        204
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "setdatabasevalue",
+      "file": "setdatabasevalue.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<setdatabasevalue dbserver=\"IAUNSW456\" dbdatabase=\"admin\" dbtable=\"sccmmigration\" dbkey=\"name\" dbupdatefield=\"status\" dbfieldvalue=\"Investigating\" />",
+      "legacy_lines": [
+        190
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "setdnsserversearchorder",
+      "file": "setdnsserversearchorder.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Install the client",
+      "example": "<setdnsserversearchorder servicename=\"b57w2k\" primarydnsserver=\"10.25.107.2,172.28.101.175,172.29.101.175\" category=\"gen\" />",
+      "legacy_lines": [
+        334
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "setdnssuffixsearchorder",
+      "file": "setdnssuffixsearchorder.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<setdnssuffixsearchorder name=\"Example\" />",
+      "legacy_lines": [
+        336
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "shareexists",
+      "file": "shareexists.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Checks whether a Windows share exists.",
+      "example": "<check name=\"Example shareexists\" type=\"shareexists\" name=\"C$\" />",
+      "legacy_lines": [
+        228
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "shutdown",
+      "file": "shutdown.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Shuts down the target; force=true uses the forced-shutdown flag.",
+      "example": "<check name=\"Example shutdown\" type=\"shutdown\" force=\"false\" dryrun=\"true\" />",
+      "legacy_lines": [
+        313
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "sleep",
+      "file": "sleep.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Waits for the specified number of seconds.",
+      "example": "<check name=\"Example sleep\" type=\"sleep\" time=\"5\" />",
+      "legacy_lines": [
+        362
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "sms_addtocollection",
+      "file": "sms_addtocollection.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "whatever",
+      "example": "<sms_addtocollection server=\"iaunsw178\" sitecode=\"000\" collectionname=\"Add User\" />",
+      "legacy_lines": [
+        374
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_cacheinfo",
+      "file": "sms_cacheinfo.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_cacheinfo name=\"Example\" />",
+      "legacy_lines": [
+        444
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_cacheinfo1",
+      "file": "sms_cacheinfo1.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_cacheinfo1 name=\"Example\" />",
+      "legacy_lines": [
+        462
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_ccm_ctm_jobstateex_error",
+      "file": "sms_ccm_ctm_jobstateex_error.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_ccm_ctm_jobstateex_error name=\"Example\" />",
+      "legacy_lines": [
+        428
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_ccm_executionrequest_error",
+      "file": "sms_ccm_executionrequest_error.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_ccm_executionrequest_error name=\"Example\" />",
+      "legacy_lines": [
+        434
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_ccm_softwaredistribution_exists",
+      "file": "sms_ccm_softwaredistribution_exists.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_ccm_softwaredistribution_exists name=\"Example\" />",
+      "legacy_lines": [
+        436
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_dpfreespace",
+      "file": "sms_dpfreespace.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_dpfreespace name=\"Example\" />",
+      "legacy_lines": [
+        450
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_lastadvertstatusmessage",
+      "file": "sms_lastadvertstatusmessage.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Hello",
+      "example": "<sms_lastadvertstatusmessage dbserver=\"iaunswt72\" dbdatabase=\"sms_pre\" advertid=\"PRE20104\" />",
+      "legacy_lines": [
+        442
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_mpcert",
+      "file": "sms_mpcert.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_mpcert name=\"Example\" />",
+      "legacy_lines": [
+        412
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_mplist",
+      "file": "sms_mplist.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_mplist name=\"Example\" />",
+      "legacy_lines": [
+        414
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_mpproxyinformation",
+      "file": "sms_mpproxyinformation.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "SMS 2003",
+      "example": "<sms_mpproxyinformation name=\"Hello\" />",
+      "legacy_lines": [
+        438
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_policy",
+      "file": "sms_policy.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_policy name=\"Example\" />",
+      "legacy_lines": [
+        440
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_policyretrieved",
+      "file": "sms_policyretrieved.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "SMS 2003",
+      "example": "<sms_policyretrieved />",
+      "legacy_lines": [
+        330
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_removefromcollection",
+      "file": "sms_removefromcollection.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<sms_removefromcollection name=\"Example\" />",
+      "legacy_lines": [
+        376
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_repairclient",
+      "file": "sms_repairclient.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Whatever",
+      "example": "<sms_repairclient />",
+      "legacy_lines": [
+        360
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "sms_rerunadvert",
+      "file": "sms_rerunadvert.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "whatever",
+      "example": "<sms_rerunadvert advertid=\"PRD203A2\" />",
+      "legacy_lines": [
+        378
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsadvertisementstatusmessages",
+      "file": "smsadvertisementstatusmessages.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "whatever",
+      "example": "<smsadvertisementstatusmessages host=\"IAUNSW178\" sitename=\"000\" />",
+      "legacy_lines": [
+        400
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsgenerateccr",
+      "file": "smsgenerateccr.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Generate CCR",
+      "example": "<smsgenerateccr outputdirectory=\"\\\\iaunsw180\\CAP_C00\\ccr.box\\\" />",
+      "legacy_lines": [
+        340
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsgetassignedsite",
+      "file": "smsgetassignedsite.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "SMS 2003",
+      "example": "<smsgetassignedsite />",
+      "legacy_lines": [
+        352
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsguid",
+      "file": "smsguid.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "whatever",
+      "example": "<smsguid />",
+      "legacy_lines": [
+        370
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smspolicyretrieval",
+      "file": "smspolicyretrieval.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "SMS 2003 SP1 client",
+      "example": "<smspolicyretrieval name=\"{00000000-0000-0000-0000-000000000021}\" category=\"gen\" />",
+      "legacy_lines": [
+        258
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsrequestmachinepolicy",
+      "file": "smsrequestmachinepolicy.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<smsrequestmachinepolicy name=\"Example\" />",
+      "legacy_lines": [
+        356
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smsresetpolicy",
+      "file": "smsresetpolicy.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Generate CCR",
+      "example": "<smsresetpolicy />",
+      "legacy_lines": [
+        358
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smssetassignedsite",
+      "file": "smssetassignedsite.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "Legacy SMS/AD-specific node; it remains deferred with the SMS/AD work.",
+      "example": "<smssetassignedsite name=\"Example\" />",
+      "legacy_lines": [
+        354
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "smswmiquery",
+      "file": "smswmiquery.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred with SMS/AD",
+      "description": "SMS 2003",
+      "example": "<smswmiquery query=\"select * from sms_r_system where name = &#x27;%COMPUTERNAME%&#x27; and client=1\" host=\"IAUNSW456\" sitename=\"PRD\" />",
+      "legacy_lines": [
+        348
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "timezonecorrect",
+      "file": "timezonecorrect.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<timezonecorrect name=\"Example\" />",
+      "legacy_lines": [
+        275
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "uptime",
+      "file": "uptime.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Reads the last boot time and calculates computer uptime.",
+      "example": "<check name=\"Uptime / Last Boot Time\" type=\"uptime\" description=\"Read LastBootupTime and calculate uptime\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "verifydnstocomputername",
+      "file": "verifydnstocomputername.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Windows Version",
+      "example": "<verifydnstocomputername />",
+      "legacy_lines": [
+        332
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "vpro",
+      "file": "vpro.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<vpro name=\"Example\" />",
+      "legacy_lines": [
+        456
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "win32_ntlogevent",
+      "file": "win32_ntlogevent.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "List reboot activity",
+      "example": "<win32_ntlogevent eventcode=\"6009\" daysago=\"45\" />",
+      "legacy_lines": [
+        448
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "wmi",
+      "file": "wmi.md",
+      "current": true,
+      "legacy": false,
+      "status": "PowerShell implemented",
+      "description": "Opens a remote CIM/DCOM or WMI/DCOM session to verify WMI authentication.",
+      "example": "<check name=\"CIM/WMI Connection\" type=\"wmi\" description=\"Open a remote CIM/DCOM or WMI/DCOM session\" />",
+      "legacy_lines": [],
+      "audit": "success=success; failure=failure; pass=True"
+    },
+    {
+      "type": "wmiobjectsdatahealth",
+      "file": "wmiobjectsdatahealth.md",
+      "current": false,
+      "legacy": true,
+      "status": "Deferred legacy VBS node",
+      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
+      "example": "<wmiobjectsdatahealth />",
+      "legacy_lines": [
+        446
+      ],
+      "audit": "pending"
+    },
+    {
+      "type": "xml_querynode",
+      "file": "xml_querynode.md",
+      "current": true,
+      "legacy": true,
+      "status": "PowerShell implemented",
+      "description": "Evaluates an XML XPath query and selects the true or false action from the node count.",
+      "example": "<check name=\"Example xml_querynode\" type=\"xml_querynode\" query=\"/scanner/groups/group/check\" trueaction=\"ping\" falseaction=\"wmi\" />",
+      "legacy_lines": [
+        366
+      ],
+      "audit": "success=success; failure=failure; pass=True"
+    }
+  ]
+}

@@ -1,0 +1,615 @@
+{
+    "Generated":  "2026-12-26T14:33:48.6132668+08:00",
+    "Results":  [
+                    {
+                        "Type":  "computerinfo",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "POI-PC | Microsoft Windows 11 Pro | Version 10.0.26300 Build 26300",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Unable to retrieve computer/OS information",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "copyfile",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\NodeAudit_f2da19fd00fd4ea6a8ad5398689652cd\\copied.txt",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "File does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "copyfolder",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "C:\\Users\\Poi\\AppData\\Local\\Temp\\NodeAudit_f2da19fd00fd4ea6a8ad5398689652cd\\CopyDestination",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Folder does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "createfolder",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Folder created",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: Cannot bind argument to parameter \u0027LiteralPath\u0027 because it is an empty string.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "deletefile",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "File deleted",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "File does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "deletefolder",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Folder deleted",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Folder does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "disks",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "C: Free=403462 MB Size=1999068 MB; D: Free=1044408 MB Size=2000382 MB",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "No fixed disks found",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "drivesize",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Drive size: 1999068 MB",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Drive not found",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "environmentvariableexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "POI-PC",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Does not exist.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "environmentvariablevalue",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Environment variable value matches",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Expecting:definitely-wrong, Actual:POI-PC",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "environmentvariablevaluecontains",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Environment variable contains POI",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Environment variable does not contain not-present-anywhere",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "eventlogerrorcount",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "0",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Log not found or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filecontainserrorstring",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "Needle-Value here",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "no matches found for string: not-present-anywhere",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filecontainsstring",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "needle-value in file",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "not-present-anywhere is not in file",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filecontainsstringinlastlines",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "last line NEEDLE",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "not-present-anywhere is not in last 2 lines.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filecontainsstringinlastlineserror",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "last line NEEDLE",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "not-present-anywhere is not in last 2 lines.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filedatecreated",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "2026-12-26T14:33:41.6823697+08:00",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "File doesn\u0027t exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filedatemodified",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "2026-12-26T14:33:41.6833692+08:00",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "File doesn\u0027t exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "fileexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Does not exist or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filereadline",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Needle-Value here",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "needle-value is not in file",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "filesize",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "0",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "File does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "fileversion",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Version: 10.0.26100.8457 (WinBuild.160101.0800)",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Expecting: 0.0.0.0 Actual: 10.0.26100.8457 (WinBuild.160101.0800)",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "folderexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Does not exist or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "foldersize",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "0",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Folder does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "freediskspace",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Free space: 403462 MB",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Drive not found",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "loggedonuser",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Poi-PC\\Poi",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "No logged on user",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "logicaldeviceerror",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "All devices are functional",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Unable to query logical devices",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "ping",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "IPv4: 192.168.88.1, 192.168.26.1, 192.168.8.142, 172.18.16.1; IPv6: fe80::3159:40d:efda:8eed, fe80::1790:376:1402:bfda, fe80::d091:6c11:1b67...",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Unreachable",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "processkill",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Killed process: PING",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Process is not running",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "processrunning",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Process is running",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Process is not running or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "processrunningerror",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "Process is running",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "Process is not running",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "psexec",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Remote command completed",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "PsExec exit code: 6 Connecting to remote-scanner-no-such-host.invalid...\r\r\rCouldn\u0027t access remote-scanner-no-such-host.invalid:\r\nThe handle ...",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "quit",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "All Done",
+                        "FailureResult":  "N/A",
+                        "FailureExpected":  "na",
+                        "FailureComment":  "Terminal or non-failing node",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "readstdout",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "found",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "missing",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "reboot",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Dry run: Reboot",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR:Exception calling \"Win32Shutdown\" : \"Privilege not held. \"",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeydelete",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Key deleted",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Registry key does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeydeletevalue",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Registry value DeleteValue deleted",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Registry value does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Registry key exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Registry key does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyexistserror",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "Registry value exists",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "Registry value does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeymulticontains",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "second",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "third does not exist.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyset",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Registry key created",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: The parameter is incorrect.\r\n",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyvalue",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Value: actual-value",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Expecting: wrong-value Actual: actual-value",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyvalueerror",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "actual-value",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "actual-value",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyvalueexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Registry value exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Registry value does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "registrykeyvalueset",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Registry value AuditSetValue set",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: Cannot find path \u0027HKLM:\\not-a-registry-path\u0027 because it does not exist.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "remotefileexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Does not exist or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "remotefolderexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Does not exist or could not be queried",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "run",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Return code=3",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "scheduledtaskexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Task exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "The task does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicesetstartmode",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Start mode set to manual",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: Cannot find any service with service name \u0027RemoteScannerNoSuchService\u0027.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicestart",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Service state: Running",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: Cannot find any service with service name \u0027RemoteScannerNoSuchService\u0027.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicestartmode",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "State: Stopped Start mode: Manual",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Expecting start mode: disabled Actual start mode: manual",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicestartmodeerror",
+                        "SuccessResult":  "failure",
+                        "SuccessExpected":  "failure",
+                        "SuccessComment":  "Start mode matches expected value: manual",
+                        "FailureResult":  "success",
+                        "FailureExpected":  "success",
+                        "FailureComment":  "Start mode does not match expected value: disabled",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicestate",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "State: Stopped Start mode: Manual",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Expecting state: running Actual state: stopped",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "servicestop",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Service state: Stopped",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR: Cannot find any service with service name \u0027RemoteScannerNoSuchService\u0027.",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "shareexists",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Share exists",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "The share does not exist",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "shutdown",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Dry run: Shutdown",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "ERROR:Exception calling \"Win32Shutdown\" : \"Privilege not held. \"",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "sleep",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Slept for 0 seconds.",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Invalid sleep time",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "uptime",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Uptime: 1 days, 14:53:51",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Unable to retrieve",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "wmi",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "Integrated authentication",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "Unable to connect to CIM/WMI",
+                        "Pass":  true
+                    },
+                    {
+                        "Type":  "xml_querynode",
+                        "SuccessResult":  "success",
+                        "SuccessExpected":  "success",
+                        "SuccessComment":  "RecordCount \u003e 0, Processing TrueAction: ping",
+                        "FailureResult":  "failure",
+                        "FailureExpected":  "failure",
+                        "FailureComment":  "XML query failed: Exception calling \"SelectNodes\" with \"1\" argument(s): \"Expression must evaluate to a node-set.\"",
+                        "Pass":  true
+                    }
+                ]
+}

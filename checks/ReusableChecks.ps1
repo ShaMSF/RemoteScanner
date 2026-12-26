@@ -293,7 +293,11 @@ function Invoke-BasicLogicalDeviceErrorCheck {
         return @{ Count = $devices.Count; Name = [string]$device.Name; PNPDeviceID = [string]$device.PNPDeviceID }
     }
     $result = Invoke-RemoteQuery -Computer $Computer -ClassName 'CIM_LogicalDevice' `
-        -Filter "Status='Error' and LastErrorCode <> '<empty>'" -Processor $processor
+        -Filter "Status='Error'" -Processor $processor
+    if (-not $result) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Computer `
+            -Comment 'Unable to query logical devices'
+    }
     if ($result -and [int]$result.Count -gt 0) {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $result.Name `
             -Comment "Device Error: $($result.PNPDeviceID)"

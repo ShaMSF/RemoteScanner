@@ -1,0 +1,26 @@
+# filedatecreated
+
+**Status:** PowerShell implemented
+
+## Description
+
+Reports or compares a file creation date.
+
+## What it does
+
+Reports or compares a file creation date.
+
+## Example
+
+```xml
+<check name="Example filedatecreated" type="filedatecreated" name="C:\Temp\example.txt" datecreated="2026-01-01T00:00:00Z" />
+```
+
+## Success and failure
+
+success=success; failure=failure; pass=True; see docs/checks/audit.md and docs/checks/multistep-audit.md.
+
+## Source
+
+- RemoteScanner_Old\scanner.vbs dispatcher line(s): 156
+- PowerShell dispatcher: checks\BasicChecks.ps1
