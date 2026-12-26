@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**65 PowerShell/orchestration nodes; 78 deferred legacy nodes.**
+**66 PowerShell/orchestration nodes; 77 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -18,6 +18,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `createfolder` | PowerShell implemented | [`createfolder.md`](createfolder.md) |
 | `deletefile` | PowerShell implemented | [`deletefile.md`](deletefile.md) |
 | `deletefolder` | PowerShell implemented | [`deletefolder.md`](deletefolder.md) |
+| `deleteoldfiles` | PowerShell implemented | [`deleteoldfiles.md`](deleteoldfiles.md) |
 | `disks` | PowerShell implemented | [`disks.md`](disks.md) |
 | `drivesize` | PowerShell implemented | [`drivesize.md`](drivesize.md) |
 | `environmentvariableexists` | PowerShell implemented | [`environmentvariableexists.md`](environmentvariableexists.md) |
@@ -96,7 +97,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `connecttowmi` | Deferred legacy VBS node | [`connecttowmi.md`](connecttowmi.md) |
 | `createprocess` | Deferred legacy VBS node | [`createprocess.md`](createprocess.md) |
 | `databaseconnection` | Deferred legacy VBS node | [`databaseconnection.md`](databaseconnection.md) |
-| `deleteoldfiles` | Deferred legacy VBS node | [`deleteoldfiles.md`](deleteoldfiles.md) |
 | `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `dhcpsettings` | Deferred legacy VBS node | [`dhcpsettings.md`](dhcpsettings.md) |
 | `domainrole` | Deferred legacy VBS node | [`domainrole.md`](domainrole.md) |

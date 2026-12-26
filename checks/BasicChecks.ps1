@@ -717,6 +717,15 @@ function Invoke-RemoteScannerCheck {
             if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
             return Invoke-BasicOldFilesCheck -Computer $Computer -Path $path -MaxAge $maxAge -SourceBase $sourceBase
         }
+        'deleteoldfiles' {
+            $path = $Parameters['name']
+            if (-not $path -and $Parameters.ContainsKey('path')) { $path = $Parameters['path'] }
+            if (-not $path -and $Parameters.ContainsKey('foldername')) { $path = $Parameters['foldername'] }
+            $maxAge = $Parameters['maxage']
+            $sourceBase = $Parameters['sourcebase']
+            if (-not $sourceBase -and $Parameters.ContainsKey('projectroot')) { $sourceBase = $Parameters['projectroot'] }
+            return Invoke-BasicOldFilesCheck -Computer $Computer -Path $path -MaxAge $maxAge -SourceBase $sourceBase -Delete
+        }
         'deletefile' {
             $path = $Parameters['filename']
             if (-not $path -and $Parameters.ContainsKey('name')) { $path = $Parameters['name'] }

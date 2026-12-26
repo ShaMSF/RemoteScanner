@@ -311,15 +311,15 @@
     {
       "type": "deleteoldfiles",
       "file": "deleteoldfiles.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<deleteoldfiles name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Deletes files in a folder whose last-modified age exceeds maxage days and returns one event per file; recent files are left untouched.",
+      "example": "<check name=\"Example deleteoldfiles\" type=\"deleteoldfiles\" path=\"C:\\Temp\\folder\" maxage=\"30\" />",
       "legacy_lines": [
         478
       ],
-      "audit": "pending"
+      "audit": "success=old file deleted and recent file retained; failure=missing folder; pass=True; see tests/DeleteOldFilesCheckTest.ps1"
     },
     {
       "type": "desktopiconexists",

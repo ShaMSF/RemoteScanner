@@ -189,8 +189,8 @@ function Invoke-BasicAppendTextToLocalFileCheck {
 }
 
 function Invoke-BasicOldFilesCheck {
-    param([string]$Computer, [string]$Path, [string]$MaxAge, [string]$SourceBase)
-    $verification = 'oldfiles'
+    param([string]$Computer, [string]$Path, [string]$MaxAge, [string]$SourceBase, [switch]$Delete)
+    $verification = if ($Delete) { 'deleteoldfiles' } else { 'oldfiles' }
     if ([string]::IsNullOrWhiteSpace($Path)) {
         return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path -Comment 'Missing folder parameter'
     }
@@ -222,9 +222,27 @@ function Invoke-BasicOldFilesCheck {
             $age = (Get-Date) - $file.LastWriteTime
             $ageDays = [int][Math]::Floor($age.TotalDays)
             $comment = "DateLastModified ($($file.LastWriteTime.ToString('o'))) = $ageDays days old"
-            $result = if ($ageDays -gt $ageLimit) { 'failure' } else { 'success' }
-            $events += New-BasicCheckEvent -Result $result -Verification $verification `
-                -Name $file.FullName -Comment $comment
+            if ($ageDays -gt $ageLimit) {
+                if ($Delete) {
+                    try {
+                        Remove-Item -LiteralPath $file.FullName -Force -ErrorAction Stop
+                        $events += New-BasicCheckEvent -Result 'success' -Verification $verification `
+                            -Name $file.FullName -Comment "File Deleted - DateLastModified Age = $ageDays days old"
+                    } catch {
+                        $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
+                            -Name $file.FullName -Comment "Error deleting file: $($_.Exception.Message)"
+                    }
+                }
+                else {
+                    $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
+                        -Name $file.FullName -Comment $comment
+                }
+            }
+            else {
+                if ($Delete) { $comment = "File NOT deleted - $comment" }
+                $events += New-BasicCheckEvent -Result 'success' -Verification $verification `
+                    -Name $file.FullName -Comment $comment
+            }
         } catch {
             $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
                 -Name $file.FullName -Comment "Could not read file date: $($_.Exception.Message)"

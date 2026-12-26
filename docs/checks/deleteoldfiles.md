@@ -1,25 +1,26 @@
 # deleteoldfiles
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Deletes files in a folder whose last-modified age exceeds maxage days and returns one event per file; recent files are left untouched.
 
 ## What it does
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Deletes files in a folder whose last-modified age exceeds maxage days and returns one event per file; recent files are left untouched.
 
 ## Example
 
 ```xml
-<deleteoldfiles name="Example" />
+<check name="Example deleteoldfiles" type="deleteoldfiles" path="C:\Temp\folder" maxage="30" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=old file deleted and recent file retained; failure=missing folder; pass=True; see tests/DeleteOldFilesCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 478
+- PowerShell dispatcher: checks\BasicChecks.ps1
