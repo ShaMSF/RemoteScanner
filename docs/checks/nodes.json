@@ -337,15 +337,15 @@
     {
       "type": "dhcpsettings",
       "file": "dhcpsettings.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Hello",
-      "example": "<dhcpsettings query=\"where IPEnabled=True\" />",
+      "status": "PowerShell implemented",
+      "description": "Returns adapter service name, DHCP enabled state, and DHCP server values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
+      "example": "<check name=\"Example dhcpsettings\" type=\"dhcpsettings\" query=\"where IPEnabled=true\" />",
       "legacy_lines": [
         394
       ],
-      "audit": "pending"
+      "audit": "success=local DHCP settings; failure=missing adapter; pass=True; see tests/DhcpSettingsCheckTest.ps1"
     },
     {
       "type": "disks",

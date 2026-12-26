@@ -151,6 +151,7 @@ DESCRIPTIONS = {
     "domainrole": "Maps Win32_ComputerSystem DomainRole values to standalone/member workstation/server and domain-controller role names.",
     "macaddress": "Returns the service name and MAC address from Win32_NetworkAdapterConfiguration for an optional WQL query.",
     "verifydnstocomputername": "Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.",
+    "dhcpsettings": "Returns adapter service name, DHCP enabled state, and DHCP server values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
 }
 
 EXAMPLES = {
@@ -205,6 +206,7 @@ EXAMPLES = {
     "logicalsharesecurity": 'sharename="C$" domain="CONTOSO" username="ExampleUser" mask="2032127"',
     "createprocess": 'command="cmd.exe /c echo hello"',
     "macaddress": 'query="where IPEnabled=true"',
+    "dhcpsettings": 'query="where IPEnabled=true"',
 }
 
 

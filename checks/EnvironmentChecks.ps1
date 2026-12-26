@@ -121,3 +121,42 @@ function Invoke-BasicMacAddressCheck {
     return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Query `
         -Comment 'Device does not exist'
 }
+
+function Invoke-BasicDhcpSettingsCheck {
+    param([string]$Computer, [string]$Query)
+    $verification = 'dhcpsettings'
+    $filter = [string]$Query
+    if ($filter -match '^\s*where\s+') { $filter = $filter -replace '^\s*where\s+', '' }
+    $processor = {
+        param($items)
+        $found = $false
+        $serviceName = ''
+        $dhcpServer = ''
+        $dhcpEnabled = ''
+        foreach ($item in @($items)) {
+            $found = $true
+            $serviceName = [string]$item.ServiceName
+            $dhcpServer = if ($item.DHCPServer) { @($item.DHCPServer) -join ', ' } else { '' }
+            $dhcpEnabled = [string]$item.DHCPEnabled
+        }
+        if (-not $found) { return $null }
+        return @{ Found = $true; ServiceName = $serviceName; DHCPServer = $dhcpServer; DHCPEnabled = $dhcpEnabled }
+    }
+    $parameters = @{
+        Computer = $Computer
+        ClassName = 'Win32_NetworkAdapterConfiguration'
+        Processor = $processor
+    }
+    if (-not [string]::IsNullOrWhiteSpace($filter)) { $parameters.Filter = $filter }
+    $result = Invoke-RemoteQuery @parameters
+    if ($result -and $result.Found) {
+        $serviceName = [string]$result.ServiceName
+        $dhcpServer = [string]$result.DHCPServer
+        $dhcpEnabled = [string]$result.DHCPEnabled
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Query `
+            -Comment "Service Name=$serviceName, DHCP Enabled=$dhcpEnabled, DHCP Server=$dhcpServer" `
+            -Variables @{ field2 = $dhcpServer }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Query `
+        -Comment 'Device does not exist'
+}

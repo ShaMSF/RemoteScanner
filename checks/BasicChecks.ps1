@@ -597,6 +597,11 @@ function Invoke-RemoteScannerCheck {
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'domainrole' { return Invoke-BasicDomainRoleCheck -Computer $Computer }
         'verifydnstocomputername' { return Invoke-BasicVerifyDnsToComputerNameCheck -Computer $Computer }
+        'dhcpsettings' {
+            $query = $Parameters['query']
+            if (-not $query -and $Parameters.ContainsKey('filter')) { $query = $Parameters['filter'] }
+            return Invoke-BasicDhcpSettingsCheck -Computer $Computer -Query $query
+        }
         'macaddress' {
             $query = $Parameters['query']
             if (-not $query -and $Parameters.ContainsKey('filter')) { $query = $Parameters['filter'] }
