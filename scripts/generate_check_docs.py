@@ -147,6 +147,7 @@ DESCRIPTIONS = {
     "createprocess": "Creates a hidden process on the target computer and returns the new process ID on success.",
     "connecttowmi": "Tests CIM/WMI connectivity to the target and reports integrated authentication on success.",
     "pingcomputer": "Pings the target and reports On-line on success or Unreachable/Request Timed Out on failure.",
+    "lastbootuptime": "Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.",
 }
 
 EXAMPLES = {

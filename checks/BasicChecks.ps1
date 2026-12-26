@@ -547,6 +547,7 @@ function Invoke-RemoteScannerCheck {
         'connecttowmi' { return Invoke-BasicWmiCheck -Computer $Computer }
         'loggedonuser' { return Invoke-BasicLoggedOnUserCheck -Computer $Computer }
         'uptime'       { return Invoke-BasicUptimeCheck -Computer $Computer }
+        'lastbootuptime' { return Invoke-BasicUptimeCheck -Computer $Computer }
         'computerinfo' { return Invoke-BasicComputerInfoCheck -Computer $Computer }
         'getcomputername' { return Invoke-BasicGetComputerNameCheck -Computer $Computer }
         'disks'        { return Invoke-BasicDiskCheck -Computer $Computer }

@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**73 PowerShell/orchestration nodes; 70 deferred legacy nodes.**
+**74 PowerShell/orchestration nodes; 69 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -42,6 +42,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `foldersize` | PowerShell implemented | [`foldersize.md`](foldersize.md) |
 | `freediskspace` | PowerShell implemented | [`freediskspace.md`](freediskspace.md) |
 | `getcomputername` | PowerShell implemented | [`getcomputername.md`](getcomputername.md) |
+| `lastbootuptime` | PowerShell implemented | [`lastbootuptime.md`](lastbootuptime.md) |
 | `loggedonuser` | PowerShell implemented | [`loggedonuser.md`](loggedonuser.md) |
 | `logicaldeviceerror` | PowerShell implemented | [`logicaldeviceerror.md`](logicaldeviceerror.md) |
 | `logicalfilesecurity` | PowerShell implemented | [`logicalfilesecurity.md`](logicalfilesecurity.md) |
@@ -112,7 +113,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `ipsubnet` | Deferred legacy VBS node | [`ipsubnet.md`](ipsubnet.md) |
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |
 | `issms2003clientinstalled` | Deferred legacy VBS node | [`issms2003clientinstalled.md`](issms2003clientinstalled.md) |
-| `lastbootuptime` | Deferred legacy VBS node | [`lastbootuptime.md`](lastbootuptime.md) |
 | `lookupgroupmembership` | Deferred legacy VBS node | [`lookupgroupmembership.md`](lookupgroupmembership.md) |
 | `macaddress` | Deferred legacy VBS node | [`macaddress.md`](macaddress.md) |
 | `makeandmodel` | Deferred legacy VBS node | [`makeandmodel.md`](makeandmodel.md) |

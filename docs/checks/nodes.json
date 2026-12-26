@@ -725,15 +725,15 @@
     {
       "type": "lastbootuptime",
       "file": "lastbootuptime.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Amount of time the server has been up",
-      "example": "<lastbootuptime />",
+      "status": "PowerShell implemented",
+      "description": "Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.",
+      "example": "<check name=\"Example lastbootuptime\" type=\"lastbootuptime\" />",
       "legacy_lines": [
         300
       ],
-      "audit": "pending"
+      "audit": "success=last boot time and uptime; failure=invalid host; pass=True; see tests/LastBootupTimeCheckTest.ps1"
     },
     {
       "type": "loggedonuser",

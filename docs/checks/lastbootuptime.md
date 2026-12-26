@@ -1,25 +1,26 @@
 # lastbootuptime
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Amount of time the server has been up
+Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.
 
 ## What it does
 
-Amount of time the server has been up
+Retrieves the target's last boot time from Win32_OperatingSystem and calculates the current uptime.
 
 ## Example
 
 ```xml
-<lastbootuptime />
+<check name="Example lastbootuptime" type="lastbootuptime" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=last boot time and uptime; failure=invalid host; pass=True; see tests/LastBootupTimeCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 300
+- PowerShell dispatcher: checks\BasicChecks.ps1
