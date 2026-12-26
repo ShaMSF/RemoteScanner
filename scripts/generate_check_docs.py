@@ -146,6 +146,7 @@ DESCRIPTIONS = {
     "getcomputername": "Retrieves the target computer's caption/name from Win32_ComputerSystem and returns it as a successful check event.",
     "createprocess": "Creates a hidden process on the target computer and returns the new process ID on success.",
     "connecttowmi": "Tests CIM/WMI connectivity to the target and reports integrated authentication on success.",
+    "pingcomputer": "Pings the target and reports On-line on success or Unreachable/Request Timed Out on failure.",
 }
 
 EXAMPLES = {

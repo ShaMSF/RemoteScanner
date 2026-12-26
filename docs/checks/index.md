@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**72 PowerShell/orchestration nodes; 71 deferred legacy nodes.**
+**73 PowerShell/orchestration nodes; 70 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -49,6 +49,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `multistep` | PowerShell orchestration implemented | [`multistep.md`](multistep.md) |
 | `oldfiles` | PowerShell implemented | [`oldfiles.md`](oldfiles.md) |
 | `ping` | PowerShell implemented | [`ping.md`](ping.md) |
+| `pingcomputer` | PowerShell implemented | [`pingcomputer.md`](pingcomputer.md) |
 | `processkill` | PowerShell implemented | [`processkill.md`](processkill.md) |
 | `processrunning` | PowerShell implemented | [`processrunning.md`](processrunning.md) |
 | `processrunningerror` | PowerShell implemented | [`processrunningerror.md`](processrunningerror.md) |
@@ -120,7 +121,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `osd_schedulebuild` | Deferred legacy VBS node | [`osd_schedulebuild.md`](osd_schedulebuild.md) |
 | `peerdp_error` | Deferred legacy VBS node | [`peerdp_error.md`](peerdp_error.md) |
 | `peerdp_status` | Deferred legacy VBS node | [`peerdp_status.md`](peerdp_status.md) |
-| `pingcomputer` | Deferred legacy VBS node | [`pingcomputer.md`](pingcomputer.md) |
 | `prestagebdp` | Deferred legacy VBS node | [`prestagebdp.md`](prestagebdp.md) |
 | `radia_enumeratepackages` | Deferred legacy VBS node | [`radia_enumeratepackages.md`](radia_enumeratepackages.md) |
 | `resourcedomain` | Deferred legacy VBS node | [`resourcedomain.md`](resourcedomain.md) |

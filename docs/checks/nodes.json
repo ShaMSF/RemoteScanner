@@ -929,15 +929,15 @@
     {
       "type": "pingcomputer",
       "file": "pingcomputer.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Show free disk space",
-      "example": "<pingcomputer timeout=\"6000\" />",
+      "status": "PowerShell implemented",
+      "description": "Pings the target and reports On-line on success or Unreachable/Request Timed Out on failure.",
+      "example": "<check name=\"Example pingcomputer\" type=\"pingcomputer\" />",
       "legacy_lines": [
         202
       ],
-      "audit": "pending"
+      "audit": "success=On-line; failure=unreachable host; pass=True; see tests/PingComputerCheckTest.ps1"
     },
     {
       "type": "prestagebdp",
