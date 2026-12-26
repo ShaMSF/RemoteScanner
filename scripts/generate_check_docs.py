@@ -152,6 +152,7 @@ DESCRIPTIONS = {
     "macaddress": "Returns the service name and MAC address from Win32_NetworkAdapterConfiguration for an optional WQL query.",
     "verifydnstocomputername": "Compares the CIM computer name with the target computer name and reports DNS Error on mismatch.",
     "dhcpsettings": "Returns adapter service name, DHCP enabled state, and DHCP server values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
+    "getdnsserversearchorder": "Returns adapter service name and DNS server search-order values from Win32_NetworkAdapterConfiguration for an optional WQL query.",
 }
 
 EXAMPLES = {
@@ -207,6 +208,7 @@ EXAMPLES = {
     "createprocess": 'command="cmd.exe /c echo hello"',
     "macaddress": 'query="where IPEnabled=true"',
     "dhcpsettings": 'query="where IPEnabled=true"',
+    "getdnsserversearchorder": 'query="where IPEnabled=true"',
 }
 
 

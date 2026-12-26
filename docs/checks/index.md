@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**78 PowerShell/orchestration nodes; 65 deferred legacy nodes.**
+**79 PowerShell/orchestration nodes; 64 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -44,6 +44,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `foldersize` | PowerShell implemented | [`foldersize.md`](foldersize.md) |
 | `freediskspace` | PowerShell implemented | [`freediskspace.md`](freediskspace.md) |
 | `getcomputername` | PowerShell implemented | [`getcomputername.md`](getcomputername.md) |
+| `getdnsserversearchorder` | PowerShell implemented | [`getdnsserversearchorder.md`](getdnsserversearchorder.md) |
 | `lastbootuptime` | PowerShell implemented | [`lastbootuptime.md`](lastbootuptime.md) |
 | `loggedonuser` | PowerShell implemented | [`loggedonuser.md`](loggedonuser.md) |
 | `logicaldeviceerror` | PowerShell implemented | [`logicaldeviceerror.md`](logicaldeviceerror.md) |
@@ -110,7 +111,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `desktopiconexists` | Deferred legacy VBS node | [`desktopiconexists.md`](desktopiconexists.md) |
 | `executenodes` | Deferred legacy VBS node | [`executenodes.md`](executenodes.md) |
 | `failedsystemapplications` | Deferred legacy VBS node | [`failedsystemapplications.md`](failedsystemapplications.md) |
-| `getdnsserversearchorder` | Deferred legacy VBS node | [`getdnsserversearchorder.md`](getdnsserversearchorder.md) |
 | `ingroup` | Deferred legacy VBS node | [`ingroup.md`](ingroup.md) |
 | `ipsubnet` | Deferred legacy VBS node | [`ipsubnet.md`](ipsubnet.md) |
 | `issms2003clientassigned` | Deferred legacy VBS node | [`issms2003clientassigned.md`](issms2003clientassigned.md) |

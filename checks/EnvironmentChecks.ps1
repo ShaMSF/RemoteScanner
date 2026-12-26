@@ -122,6 +122,44 @@ function Invoke-BasicMacAddressCheck {
         -Comment 'Device does not exist'
 }
 
+function Invoke-BasicGetDnsServerSearchOrderCheck {
+    param([string]$Computer, [string]$Query)
+    $verification = 'getdnsserversearchorder'
+    $filter = [string]$Query
+    if ($filter -match '^\s*where\s+') { $filter = $filter -replace '^\s*where\s+', '' }
+    $processor = {
+        param($items)
+        $found = $false
+        $serviceName = ''
+        $searchOrder = ''
+        foreach ($item in @($items)) {
+            $found = $true
+            $serviceName = [string]$item.ServiceName
+            foreach ($value in @($item.DNSServerSearchOrder)) {
+                if ($null -ne $value) { $searchOrder += [string]$value + ', ' }
+            }
+        }
+        if (-not $found) { return $null }
+        return @{ Found = $true; ServiceName = $serviceName; SearchOrder = $searchOrder }
+    }
+    $parameters = @{
+        Computer = $Computer
+        ClassName = 'Win32_NetworkAdapterConfiguration'
+        Processor = $processor
+    }
+    if (-not [string]::IsNullOrWhiteSpace($filter)) { $parameters.Filter = $filter }
+    $result = Invoke-RemoteQuery @parameters
+    if ($result -and $result.Found) {
+        $serviceName = [string]$result.ServiceName
+        $searchOrder = [string]$result.SearchOrder
+        return New-BasicCheckEvent -Result 'success' -Verification $verification -Name $Query `
+            -Comment "ServiceName=$serviceName, DNSServerSearchOrder=$searchOrder" `
+            -Variables @{ FailureSummary = $searchOrder }
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Query `
+        -Comment 'Device does not exist'
+}
+
 function Invoke-BasicDhcpSettingsCheck {
     param([string]$Computer, [string]$Query)
     $verification = 'dhcpsettings'
