@@ -1,25 +1,26 @@
 # oldfiles
 
-**Status:** Deferred legacy VBS node
+**Status:** PowerShell implemented
 
 ## Description
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Reports files in a folder whose last-modified age exceeds maxage days, returning one event per file.
 
 ## What it does
 
-Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.
+Reports files in a folder whose last-modified age exceeds maxage days, returning one event per file.
 
 ## Example
 
 ```xml
-<oldfiles name="Example" />
+<check name="Example oldfiles" type="oldfiles" path="C:\Temp\folder" maxage="30" />
 ```
 
 ## Success and failure
 
-Not audited in the PowerShell batch; this node remains deferred.
+success=old and recent file events; failure=missing folder; pass=True; see tests/OldFilesCheckTest.ps1; see docs/checks/audit.md and docs/checks/multistep-audit.md.
 
 ## Source
 
 - RemoteScanner_Old\scanner.vbs dispatcher line(s): 476
+- PowerShell dispatcher: checks\BasicChecks.ps1

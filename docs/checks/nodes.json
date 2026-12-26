@@ -853,15 +853,15 @@
     {
       "type": "oldfiles",
       "file": "oldfiles.md",
-      "current": false,
+      "current": true,
       "legacy": true,
-      "status": "Deferred legacy VBS node",
-      "description": "Legacy VBS check/node; its exact behavior is defined by the cited scanner.vbs dispatcher and reusable function.",
-      "example": "<oldfiles name=\"Example\" />",
+      "status": "PowerShell implemented",
+      "description": "Reports files in a folder whose last-modified age exceeds maxage days, returning one event per file.",
+      "example": "<check name=\"Example oldfiles\" type=\"oldfiles\" path=\"C:\\Temp\\folder\" maxage=\"30\" />",
       "legacy_lines": [
         476
       ],
-      "audit": "pending"
+      "audit": "success=old and recent file events; failure=missing folder; pass=True; see tests/OldFilesCheckTest.ps1"
     },
     {
       "type": "osd_cancelbuild",

@@ -187,3 +187,48 @@ function Invoke-BasicAppendTextToLocalFileCheck {
             -Comment "Error appending to file: $($_.Exception.Message)"
     }
 }
+
+function Invoke-BasicOldFilesCheck {
+    param([string]$Computer, [string]$Path, [string]$MaxAge, [string]$SourceBase)
+    $verification = 'oldfiles'
+    if ([string]::IsNullOrWhiteSpace($Path)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path -Comment 'Missing folder parameter'
+    }
+    if ([string]::IsNullOrWhiteSpace($MaxAge)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path -Comment 'Missing maxage parameter'
+    }
+    try { $ageLimit = [int]$MaxAge } catch {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path -Comment 'Invalid maxage parameter'
+    }
+    if ($ageLimit -lt 0) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path -Comment 'maxage must be zero or greater'
+    }
+    if ($Path) { $Path = $Path -ireplace '%COMPUTERNAME%', $Computer }
+    $resolvedFolder = Resolve-RemoteScannerLocalPath -Path $Path -Base $SourceBase
+    $isUncFolder = Test-RemoteScannerUncPath -Path $resolvedFolder
+    if (-not (Test-RemoteScannerLocalComputer -Computer $Computer) -and -not $isUncFolder) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $Path `
+            -Comment 'For a local folder, a remote target must be a UNC path (\\host\share\folder).'
+    }
+    if (-not (Test-Path -LiteralPath $resolvedFolder -PathType Container -ErrorAction SilentlyContinue)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification -Name $resolvedFolder `
+            -Comment 'Folder does not exist'
+    }
+
+    $events = @()
+    $files = @(Get-ChildItem -LiteralPath $resolvedFolder -File -Force -ErrorAction SilentlyContinue)
+    foreach ($file in $files) {
+        try {
+            $age = (Get-Date) - $file.LastWriteTime
+            $ageDays = [int][Math]::Floor($age.TotalDays)
+            $comment = "DateLastModified ($($file.LastWriteTime.ToString('o'))) = $ageDays days old"
+            $result = if ($ageDays -gt $ageLimit) { 'failure' } else { 'success' }
+            $events += New-BasicCheckEvent -Result $result -Verification $verification `
+                -Name $file.FullName -Comment $comment
+        } catch {
+            $events += New-BasicCheckEvent -Result 'failure' -Verification $verification `
+                -Name $file.FullName -Comment "Could not read file date: $($_.Exception.Message)"
+        }
+    }
+    if ($events.Count -gt 0) { return $events }
+}

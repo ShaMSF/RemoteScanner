@@ -2,7 +2,7 @@
 
 Generated from the PowerShell dispatcher and `RemoteScanner_Old\scanner.vbs`.
 
-**64 PowerShell/orchestration nodes; 79 deferred legacy nodes.**
+**65 PowerShell/orchestration nodes; 78 deferred legacy nodes.**
 
 Each document contains a description, behavior, an XML example, source references, and audit status.
 
@@ -40,6 +40,7 @@ Each document contains a description, behavior, an XML example, source reference
 | `loggedonuser` | PowerShell implemented | [`loggedonuser.md`](loggedonuser.md) |
 | `logicaldeviceerror` | PowerShell implemented | [`logicaldeviceerror.md`](logicaldeviceerror.md) |
 | `multistep` | PowerShell orchestration implemented | [`multistep.md`](multistep.md) |
+| `oldfiles` | PowerShell implemented | [`oldfiles.md`](oldfiles.md) |
 | `ping` | PowerShell implemented | [`ping.md`](ping.md) |
 | `processkill` | PowerShell implemented | [`processkill.md`](processkill.md) |
 | `processrunning` | PowerShell implemented | [`processrunning.md`](processrunning.md) |
@@ -115,7 +116,6 @@ Each document contains a description, behavior, an XML example, source reference
 | `macaddress` | Deferred legacy VBS node | [`macaddress.md`](macaddress.md) |
 | `makeandmodel` | Deferred legacy VBS node | [`makeandmodel.md`](makeandmodel.md) |
 | `nbtstat_verifyhostname` | Deferred legacy VBS node | [`nbtstat_verifyhostname.md`](nbtstat_verifyhostname.md) |
-| `oldfiles` | Deferred legacy VBS node | [`oldfiles.md`](oldfiles.md) |
 | `osd_cancelbuild` | Deferred legacy VBS node | [`osd_cancelbuild.md`](osd_cancelbuild.md) |
 | `osd_schedulebuild` | Deferred legacy VBS node | [`osd_schedulebuild.md`](osd_schedulebuild.md) |
 | `peerdp_error` | Deferred legacy VBS node | [`peerdp_error.md`](peerdp_error.md) |

@@ -138,6 +138,7 @@ DESCRIPTIONS = {
     "sleep": "Waits for the specified number of seconds.",
     "quit": "Writes the final All Done event and requests that the scanner stop.",
     "appendtexttolocalfile": "Appends text to a local or UNC file unless the text is already present, using case-insensitive duplicate detection.",
+    "oldfiles": "Reports files in a folder whose last-modified age exceeds maxage days, returning one event per file.",
 }
 
 EXAMPLES = {
@@ -185,6 +186,7 @@ EXAMPLES = {
     "quit": '',
     "multistep": 'steps="ping|wmi|registrykeyexists|fileexists|servicestate"',
     "appendtexttolocalfile": 'filename="C:\\Temp\\hosts.txt" text="10.0.0.1 example-host"',
+    "oldfiles": 'path="C:\\Temp\\folder" maxage="30"',
 }
 
 
