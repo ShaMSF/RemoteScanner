@@ -1,0 +1,88 @@
+function Invoke-BasicEnvironmentVariableExistsCheck {
+    param([string]$Computer, [string]$Name)
+    $verification = 'environmentvariableexists'
+    if ([string]::IsNullOrWhiteSpace($Name)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $Name -Comment 'Missing environment variable name'
+    }
+    $name = $Name.Trim()
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Name)
+        try {
+            # Match the WMI environment view first, then the current user/process view.
+            foreach ($scope in @('Machine', 'User', 'Process')) {
+                $value = [Environment]::GetEnvironmentVariable($Name, $scope)
+                if ($null -ne $value) { return "$scope|$value" }
+            }
+            return 'NOTFOUND'
+        } catch { return $null }
+    } -ArgumentList @($name)
+
+    if ($nativeResult -and $nativeResult -ne 'NOTFOUND') {
+        $separator = $nativeResult.IndexOf('|')
+        $actual = if ($separator -ge 0) { [string]$nativeResult.Substring($separator + 1) } else { [string]$nativeResult }
+        return New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name $name -Comment $actual -Variables @{ environmentvariable = $actual }
+    }
+
+    $escapedName = $name.Replace("'", "''")
+    $processor = {
+        param($items)
+        if (@($items).Count -eq 0) { return 'NOTFOUND' }
+        $item = @($items)[0]
+        return "CIM|$([string]$item.VariableValue)"
+    }
+    $actual = Invoke-RemoteQuery -Computer $Computer -ClassName Win32_Environment `
+        -Filter "Name='$escapedName'" -Processor $processor
+    if ($null -eq $actual -or $actual -eq 'NOTFOUND') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $name -Comment 'Does not exist.'
+    }
+    $separator = $actual.IndexOf('|')
+    if ($separator -ge 0) { $actual = [string]$actual.Substring($separator + 1) }
+    return New-BasicCheckEvent -Result 'success' -Verification $verification `
+        -Name $name -Comment $actual -Variables @{ environmentvariable = $actual }
+}
+
+function Invoke-BasicShareExistsCheck {
+    param([string]$Computer, [string]$ShareName)
+    $verification = 'shareexists'
+    if ([string]::IsNullOrWhiteSpace($ShareName)) {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $ShareName -Comment 'Missing share name'
+    }
+    $shareName = $ShareName.Trim()
+    $escapedName = $shareName.Replace("'", "''")
+    $nativeResult = Invoke-RemotePowerShellCommand -Computer $Computer -Local (Test-RemoteScannerLocalComputer -Computer $Computer) -ScriptBlock {
+        param($Name)
+        try {
+            $escaped = $Name.Replace("'", "''")
+            $share = Get-CimInstance Win32_Share -Filter "Name='$escaped'" -ErrorAction Stop
+            if ($null -ne $share) { return 'FOUND' }
+            return 'NOTFOUND'
+        } catch { return $null }
+    } -ArgumentList @($shareName)
+
+    if ($nativeResult -eq 'FOUND') {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name $shareName -Comment 'Share exists'
+    }
+    if ($nativeResult -eq 'NOTFOUND') {
+        return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+            -Name $shareName -Comment 'The share does not exist'
+    }
+
+    $processor = {
+        param($items)
+        if (@($items).Count -eq 0) { return 'NOTFOUND' }
+        return 'FOUND'
+    }
+    $result = Invoke-RemoteQuery -Computer $Computer -ClassName Win32_Share `
+        -Filter "Name='$escapedName'" -Processor $processor
+    if ($result -eq 'FOUND') {
+        return New-BasicCheckEvent -Result 'success' -Verification $verification `
+            -Name $shareName -Comment 'Share exists'
+    }
+    return New-BasicCheckEvent -Result 'failure' -Verification $verification `
+        -Name $shareName -Comment 'The share does not exist'
+}

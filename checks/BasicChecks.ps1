@@ -439,6 +439,7 @@ function Invoke-BasicFileExistsCheck {
 . (Join-Path $PSScriptRoot 'ProcessChecks.ps1')
 . (Join-Path $PSScriptRoot 'ServiceChecks.ps1')
 . (Join-Path $PSScriptRoot 'PsExecChecks.ps1')
+. (Join-Path $PSScriptRoot 'EnvironmentChecks.ps1')
 
 function Invoke-BasicFileVersionCheck {
     param([string]$Computer, [string]$Path, [string]$ExpectedVersion)
@@ -616,6 +617,18 @@ function Invoke-RemoteScannerCheck {
             if (-not $keyType) { $keyType = 'REG_SZ' }
             return Invoke-BasicRegistryValueCheck -Computer $Computer -KeyPath $resolved.KeyPath `
                 -ValueName $resolved.ValueName -Expected $expected -KeyType $keyType
+        }
+        'environmentvariableexists' {
+            $name = $Parameters['name']
+            if (-not $name -and $Parameters.ContainsKey('envvar')) { $name = $Parameters['envvar'] }
+            if (-not $name -and $Parameters.ContainsKey('variable')) { $name = $Parameters['variable'] }
+            return Invoke-BasicEnvironmentVariableExistsCheck -Computer $Computer -Name $name
+        }
+        'shareexists' {
+            $shareName = $Parameters['name']
+            if (-not $shareName -and $Parameters.ContainsKey('share')) { $shareName = $Parameters['share'] }
+            if (-not $shareName -and $Parameters.ContainsKey('sharename')) { $shareName = $Parameters['sharename'] }
+            return Invoke-BasicShareExistsCheck -Computer $Computer -ShareName $shareName
         }
         'fileversion' {
             $path = $Parameters['path']
